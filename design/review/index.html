@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigil / Design review</title>
+<link rel="stylesheet" href="workstation.css">
+<script src="workstation.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to workspace</a>
+<header class="mast">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><span>VIGIL</span><span class="brand-caption">Supervisory workstation</span></div>
+  <div class="mast-tools"><span class="prototype">Design preview</span><label class="concept-label"><span>Concept</span><select id="concept" aria-label="Design concept"><option value="console">Process console</option><option value="register">Shift register</option></select></label><span class="operator" aria-label="Sample user, operator">OP</span></div>
+</header>
+<nav class="work-nav" aria-label="Workspaces" id="navigation"></nav>
+<nav class="mobile-nav" aria-label="Workspaces"><label for="workspace-menu">Workspace</label><select id="workspace-menu"></select></nav>
+<main id="workspace" tabindex="-1"></main>
+<footer><span><i></i> Design fixture · simulated parcel equipment and fictional records</span><span class="mono">UTC · EN</span></footer>
+<dialog id="detail"><form method="dialog"><button class="close" aria-label="Close detail">×</button></form><div id="dialog-body"></div></dialog>
+</body>
+</html>

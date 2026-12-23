@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+.vs/
+TestResults/
+data/
+*.db*
+*.user
+.env
+artifacts/local/
+node_modules/
+.integration/

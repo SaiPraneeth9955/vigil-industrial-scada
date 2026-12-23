@@ -1,0 +1,60 @@
+name: Vigil verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/checkout@v4
+        with:
+          repository: SaiPraneeth9955/interlock-industrial-control
+          ref: 3776efdefaa52c546abb54237c65f2b7d3b9aaad
+          path: .integration/interlock
+          persist-credentials: false
+      - name: Verify the Interlock contract bytes
+        run: cmp contracts/opcua-interface-v1.json .integration/interlock/contracts/opcua-interface-v1.json
+      - name: Build the pinned simulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+          cmake -S .integration/interlock -B "$RUNNER_TEMP/interlock" -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build "$RUNNER_TEMP/interlock" --parallel 2
+      - name: Restore locked packages and audit advisories
+        run: dotnet restore --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900,NU1901,NU1902,NU1903,NU1904'
+      - run: dotnet build -c Release --no-restore
+      - name: Unit, HTTP and genuine OPC UA wire tests
+        run: |
+          export VIGIL_WIRE_TEST=1
+          export VIGIL_WIRE_DAEMON_EXE="$RUNNER_TEMP/interlock/interlockd"
+          dotnet test -c Release --no-build --no-restore --logger trx
+  design-review:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: design/review
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx playwright install --with-deps chrome
+      - run: npm test
+  history-secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan committed history
+        run: |
+          docker run --rm --network none \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/repo,readonly" \
+            zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --redact --log-opts=--all /repo

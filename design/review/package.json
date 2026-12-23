@@ -1,0 +1,10 @@
+{
+  "name": "vigil-design-review",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": { "test": "node capture.cjs" },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.63.0"
+  }
+}

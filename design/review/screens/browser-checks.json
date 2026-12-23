@@ -1,0 +1,60 @@
+{
+  "browser": "159.0.8154.113",
+  "checks": [
+    {
+      "route": "operations",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "route": "historian",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "route": "journal",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "route": "archive",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "route": "diagnostics",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "route": "operations",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "route": "historian",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "route": "journal",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "route": "archive",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "route": "diagnostics",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "errors": [],
+  "axe": {
+    "violations": []
+  },
+  "interactionChecks": "passed"
+}

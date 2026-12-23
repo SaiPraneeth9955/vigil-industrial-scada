@@ -1,0 +1,231 @@
+{
+  "version": "1.0.0",
+  "namespaceUri": "urn:interlock:industrial-control:v1",
+  "endpoint": "opc.tcp://127.0.0.1:4840",
+  "object": "Interlock",
+  "simulationOnly": true,
+  "securityPolicy": "None",
+  "nodes": [
+    {
+      "id": "State",
+      "type": "Int32",
+      "access": "r"
+    },
+    {
+      "id": "Fault",
+      "type": "Int32",
+      "access": "r"
+    },
+    {
+      "id": "Quality",
+      "type": "Int32",
+      "access": "r"
+    },
+    {
+      "id": "Tick",
+      "type": "UInt64",
+      "access": "r"
+    },
+    {
+      "id": "CommandSequence",
+      "type": "UInt64",
+      "access": "r"
+    },
+    {
+      "id": "CommandResult",
+      "type": "Int32",
+      "access": "r"
+    },
+    {
+      "id": "AvailableCommands",
+      "type": "UInt32",
+      "access": "r"
+    },
+    {
+      "id": "Speed",
+      "type": "Float",
+      "access": "r",
+      "unit": "m/s",
+      "measurementStatus": true
+    },
+    {
+      "id": "SpeedTarget",
+      "type": "Float",
+      "access": "rw",
+      "unit": "m/s",
+      "range": [
+        0.2,
+        1.5
+      ]
+    },
+    {
+      "id": "Drive",
+      "type": "Float",
+      "access": "r",
+      "unit": "ratio",
+      "range": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Encoder",
+      "type": "Float",
+      "access": "r",
+      "unit": "m",
+      "measurementStatus": true
+    },
+    {
+      "id": "ParcelPosition",
+      "type": "Float",
+      "access": "r",
+      "unit": "m",
+      "range": [
+        -1,
+        2
+      ]
+    },
+    {
+      "id": "Optical",
+      "type": "Boolean",
+      "access": "r"
+    },
+    {
+      "id": "GateCommand",
+      "type": "Boolean",
+      "access": "r"
+    },
+    {
+      "id": "GateActual",
+      "type": "Boolean",
+      "access": "r"
+    },
+    {
+      "id": "Transfer",
+      "type": "Boolean",
+      "access": "r"
+    },
+    {
+      "id": "Available",
+      "type": "Boolean",
+      "access": "r"
+    },
+    {
+      "id": "LeftCount",
+      "type": "UInt32",
+      "access": "r",
+      "unit": "parcel"
+    },
+    {
+      "id": "RightCount",
+      "type": "UInt32",
+      "access": "r",
+      "unit": "parcel"
+    },
+    {
+      "id": "CycleUs",
+      "type": "Double",
+      "access": "r",
+      "unit": "µs"
+    },
+    {
+      "id": "JitterUs",
+      "type": "Double",
+      "access": "r",
+      "unit": "µs"
+    },
+    {
+      "id": "Missed",
+      "type": "UInt64",
+      "access": "r",
+      "unit": "cycle"
+    },
+    {
+      "id": "Command",
+      "type": "Int32",
+      "access": "rw",
+      "range": [
+        1,
+        6
+      ]
+    },
+    {
+      "id": "Injection",
+      "type": "Int32",
+      "access": "rw",
+      "range": [
+        0,
+        7
+      ]
+    }
+  ],
+  "states": [
+    "Idle",
+    "Ready",
+    "Running",
+    "Held",
+    "Stopping",
+    "Completed",
+    "Faulted"
+  ],
+  "faults": [
+    "None",
+    "Dropout",
+    "Invalid",
+    "Stale",
+    "Jam",
+    "Gate",
+    "Unavailable",
+    "Watchdog"
+  ],
+  "quality": [
+    "Good",
+    "Unavailable",
+    "Invalid",
+    "Stale"
+  ],
+  "commands": {
+    "Initialize": 1,
+    "Start": 2,
+    "Hold": 3,
+    "Resume": 4,
+    "Stop": 5,
+    "Reset": 6
+  },
+  "transitions": {
+    "Idle": {
+      "Initialize": "Ready"
+    },
+    "Ready": {
+      "Start": "Running"
+    },
+    "Running": {
+      "Hold": "Held",
+      "Stop": "Stopping"
+    },
+    "Held": {
+      "Resume": "Running",
+      "Stop": "Stopping"
+    },
+    "Completed": {
+      "Reset": "Idle"
+    },
+    "Faulted": {
+      "Reset": "Idle"
+    },
+    "Stopping": {
+      "automatic": "Completed"
+    }
+  },
+  "results": [
+    "Accepted",
+    "IllegalState",
+    "Interlock",
+    "InvalidPayload"
+  ],
+  "resultSemantics": "Command and SpeedTarget increment CommandSequence after typed payload validation. Command reads zero. AvailableCommands uses bit command minus one. Write response is authoritative per request. Diagnostics show the last outcome across all sessions.",
+  "timestamp": "OPC UA source timestamp from last modeled acquisition using UTC wall clock; frozen in stale injection. Scheduler uses monotonic time.",
+  "samplingMs": 100,
+  "reconnect": "Create a fresh session, resolve namespace by URI, read current state, recreate subscriptions. Never replay commands automatically. A transport disconnect leaves simulation state unchanged.",
+  "compatibility": "Existing identifiers, types, command numbers and meanings are stable within v1."
+}
