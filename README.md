@@ -1,14 +1,16 @@
 # Vigil
 
-Vigil is a .NET 10 supervisory workstation for a simulated industrial parcel line and a separate fictional bioprocess training archive. The C# host supervises the Interlock C++ simulator over OPC UA, persists telemetry in SQLite, and records authorized writes and supervisory reviews. The Process console design is at the visual approval checkpoint.
+Vigil is a .NET 10 supervisory workstation for a simulated industrial parcel line and a separate fictional bioprocess training archive. The C# host supervises the Interlock C++ simulator over OPC UA, persists telemetry in SQLite, and records authorized writes and supervisory reviews. The Blazor workstation presents live operations, persisted trends, alarm review, synthetic archive records, and system diagnostics in English and German.
 
-[Design review](design/review/REVIEW.md) · [Architecture and requirements](docs/ARCHITECTURE.md) · [Pinned OPC UA contract](contracts/README.md) · [Validation and evidence](docs/VALIDATION.md)
+[Architecture and requirements](docs/ARCHITECTURE.md) · [Pinned OPC UA contract](contracts/README.md) · [Validation and evidence](docs/VALIDATION.md) · [Approved design](design/review/REVIEW.md)
 
-![Process console design preview](design/review/screens/operations-1440.png)
+![Vigil Operations Overview with live simulator feedback](docs/evidence/workstation/screens/operations-1440.png)
 
-## Local backend quick start
+[Engineering acceptance](docs/evidence/ACCEPTANCE.md) · [Desktop, mobile and German captures](docs/evidence/WORKSTATION.md) · [Genuine workflow recording](docs/evidence/workstation/vigil-demo.webm)
 
-Requirements are the .NET 10 SDK and, for live equipment, the pinned Interlock release. Start the existing Windows/WSL build in its own terminal when available.
+## Local quick start
+
+Requirements are the pinned .NET 10 SDK (10.0.403) and, for live equipment, the pinned Interlock release. Start the existing Windows/WSL build in its own terminal when available.
 
 ```powershell
 wsl -d Ubuntu-24.04 --exec /tmp/interlock-release-v1/interlockd
@@ -22,7 +24,14 @@ $env:Vigil__BootstrapPassword = Read-Host -MaskInput 'Choose a local admin passw
 dotnet run --project src/Vigil.Host --no-launch-profile
 ```
 
-Vigil listens on `http://127.0.0.1:5188`. The backend exposes an authenticated REST API. Use the local account `admin` and create a distinct Operator, Engineer, or Viewer when testing those workflows. The bootstrap variable is needed only before the first administrator exists. The archive remains available during a parcel simulator outage. The active browser design review is [a local prototype](design/review/index.html).
+Open [the local Vigil workstation](http://127.0.0.1:5188/). Sign in as `admin` and open System Diagnostics & Validation to create separate local Viewer, Operator, and Engineer accounts. The bootstrap variable is needed before the first administrator exists. The archive remains available during a parcel simulator outage.
+
+### Workstation workflows
+
+1. Sign in as an Operator. Initialize the simulated line, wait for Ready, and request Start. The operations page shows the individual write result and subsequent controller feedback.
+2. Open Historian & Trends. Select signals and a time range, zoom around the cursor, and export the stored samples. Each engineering unit has its own plotted scale.
+3. Sign in as an Engineer to see connection history, queue occupancy, and audit details. An Engineer can trigger a simulated fault for validation. An Operator can review and acknowledge resulting alarms.
+4. Open Batch Archive Review to compare independent fictional records, inspect quality annotations, and export a record report.
 
 ### Exercise the API
 

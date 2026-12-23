@@ -1,0 +1,265 @@
+@page "/"
+@attribute [Authorize]
+@implements IAsyncDisposable
+@inject InterlockClient Client
+@inject Contract Contract
+@inject VigilStore Store
+@inject BrowserApi Api
+@inject IJSRuntime Js
+<PageTitle>@L["Operations Overview"] · Vigil</PageTitle>
+<WorkspaceHeading Title="Operations Overview" Subtitle="Parcel sorting line · A01">
+    <span class="pill @(Online ? "good" : "warn")" data-testid="link-state">@L[Online ? "Connected" : "Disconnected"]</span>
+</WorkspaceHeading>
+
+@if (!Online)
+{
+    <p class="notice" role="status">@L[snapshot.Signals.Count == 0 ? "Waiting for the Interlock simulator." : "Connection interrupted. Showing the last observed readings."]</p>
+}
+<div class="metrics">
+    <div class="metric"><span class="label">@L["Line state"]</span><div class="value words" data-testid="line-state">@State</div><p>@L[Online ? "Observed equipment state" : "Last observed equipment state"]</p></div>
+    <div class="metric"><span class="label">@L["Belt speed"]</span><div class="value">@Value("Speed")<small>m/s</small></div><p>@Quality("Speed")</p></div>
+    <div class="metric"><span class="label">@L["Speed target"]</span><div class="value" data-testid="speed-target">@Value("SpeedTarget")<small>m/s</small></div><p>@L["Observed target"]</p></div>
+    <div class="metric"><span class="label">@L["Transfers"]</span><div class="value">@Transfers</div><p>@L["Left"] @Value("LeftCount") · @L["Right"] @Value("RightCount")</p></div>
+    <div class="metric"><span class="label">@L["Publishing interval"]</span><div class="value">@Number(snapshot.PublishingMs)<small>ms</small></div><p>@L["Requested interval"] @Contract.SamplingMs ms</p></div>
+</div>
+<div class="main-grid">
+    <div class="stack">
+        <section class="panel">
+            <div class="panel-head"><h2>@L["Parcel flow"]</h2><small class="mono">INTERLOCK / A01</small></div>
+            <div class="diagram" tabindex="0" role="region" aria-label="@L["Parcel flow schematic"]">
+                <svg viewBox="0 0 860 230" role="img" aria-label="@L["Infeed conveyor, optical sensor, diverter and discharge routes"]" class="flow">
+                    <path class="belt-edge" d="M35 115H447L553 56H802 M447 115L553 174H802" />
+                    <path class="belt-base" d="M35 115H447L553 56H802 M447 115L553 174H802" />
+                    <path class="belt-selected" opacity="@(Online && Reading("GateActual")?.Value == "true" ? "1" : "0")" d="M447 115L553 174H802" />
+                    <path class="belt-selected" opacity="@(Online && Reading("GateActual")?.Value == "false" ? "1" : "0")" d="M447 115L553 56H802" />
+                    @foreach (var x in Enumerable.Range(3, 18))
+                    {
+                        <path class="roller" d="M@(x * 16) 103v24" />
+                    }
+                    <path class="sensor" d="M254 80v71" stroke="@(Online && Reading("Optical")?.Value == "true" ? "#21664d" : "#6f8294")" />
+                    <circle cx="447" cy="115" r="10" fill="#31577c" />
+                    @if (Online && Reading("ParcelPosition")?.PlotValue is >= 0 and <= 2 and var pos)
+                    {
+                        <rect x="@((45 + pos * 190).ToString(CultureInfo.InvariantCulture))" y="105" width="24" height="20" rx="2" fill="#a77a48" />
+                    }
+                    <g class="flow-label">
+                        <text x="36" y="81">@L["Infeed conveyor"]</text>
+                        <text x="201" y="62">@L["Optical sensor"]</text>
+                        <text x="405" y="159">@L["Diverter"]</text>
+                        <text x="585" y="33">@L["Left discharge"]</text>
+                        <text x="585" y="206">@L["Right discharge"]</text>
+                    </g>
+                    <g class="flow-reading">
+                        <text x="36" y="154">@Value("Speed") m/s</text>
+                        <text x="405" y="180">@GateRoute</text>
+                        <text x="738" y="33">@Value("LeftCount")</text>
+                        <text x="738" y="206">@Value("RightCount")</text>
+                    </g>
+                </svg>
+            </div>
+            <div class="caption"><span>@L["Equipment feedback"]</span><span>@L["Selected route"] · @GateRoute</span></div>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><h2>@L["Signal readings"]</h2><a class="link" href="/historian">@L["Open trends"]</a></div>
+            <div class="table-overflow" tabindex="0" role="region" aria-label="@L["Signal readings"]">
+                <table>
+                    <thead><tr><th scope="col">@L["Signal"]</th><th scope="col">@L["Value"]</th><th scope="col">@L["Unit"]</th><th scope="col">@L["Quality"]</th><th scope="col">@L["Acquired UTC"]</th><th scope="col">@L["Source UTC"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var tag in SignalIds)
+                        {
+                            <tr><td>@tag</td><td class="mono">@Value(tag)</td><td>@(Reading(tag)?.Unit ?? "—")</td>
+                                <td><span class="pill @(Online && QualityKey(tag) == "Good" ? "good" : "warn")">@Quality(tag)</span></td>
+                                <td class="mono">@UiText.Clock(Reading(tag)?.AcquiredTime)</td><td class="mono">@UiText.Clock(Reading(tag)?.SourceTime)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <aside class="stack">
+        <section class="panel">
+            <div class="panel-head"><h2>@L["Supervisor commands"]</h2><span class="pill">@L["Simulator"]</span></div>
+            <div class="panel-content">
+                <AuthorizeView Roles="@Roles.Operator">
+                    <Authorized>
+                        <div class="command-grid">
+                            @foreach (var entry in Contract.Commands)
+                            {
+                                <button class="@(entry.Key == "Stop" ? "danger" : "primary")" disabled="@(!CanCommand(entry.Value))" @onclick="() => ConfirmCommand(entry.Key, entry.Value)">@L[entry.Key]</button>
+                            }
+                        </div>
+                        <div class="toolbar local-tools"><label for="target-speed">@L["Requested speed"] (m/s)</label>
+                            <input id="target-speed" inputmode="decimal" maxlength="12" @bind="speedInput" />
+                            <button disabled="@(!Online || busy)" @onclick="ConfirmSpeed">@L["Apply"]</button></div>
+                    </Authorized>
+                </AuthorizeView>
+                <AuthorizeView Roles="@Roles.Engineer">
+                    <Authorized>
+                        <div class="form-stack"><label for="injection">@L["Diagnostic injection"]</label>
+                            <select id="injection" @bind="injection">
+                                @foreach (var code in Enumerable.Range(0, Contract.Faults.Length))
+                                {
+                                    <option value="@(code)">@L[Contract.Faults[code]]</option>
+                                }
+                            </select>
+                            <button disabled="@(!Online || busy)" @onclick="ConfirmInjection">@L["Apply injection"]</button></div>
+                    </Authorized>
+                </AuthorizeView>
+                <div class="command-last" aria-live="polite">
+                    <span class="label">@L["Latest request"]</span>
+                    <p>@(lastOperation is null ? "—" : L[lastOperation].Value) <span class="mono">@lastPayload</span></p>
+                    <span class="label">@L["Individual write response"]</span>
+                    <p data-testid="write-response">@(outcome is null ? "—" : L[outcome].Value) @statusCode</p>
+                    @if (outcome == "Ambiguous")
+                    {
+                        <p class="notice">@L["Inspect equipment state before issuing another request."]</p>
+                    }
+                </div>
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><h2>@L["Session health"]</h2><small class="mono">OPC UA</small></div>
+            <div class="panel-content">
+                <div class="pair"><span>@L["Endpoint"]</span><strong class="mono">127.0.0.1:4840</strong></div>
+                <div class="pair"><span>@L["Transport"]</span><strong>@L[snapshot.State.ToString()]</strong></div>
+                <div class="pair"><span>@L["Validated nodes"]</span><strong>@snapshot.ValidatedNodes / @Contract.Nodes.Length</strong></div>
+                <div class="pair"><span>@L["Data freshness"]</span><strong>@Quality("Speed")</strong></div>
+                <div class="pair"><span>@L["Application quality"]</span><strong>@ApplicationQuality</strong></div>
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><h2>@L["Recent events"]</h2><a class="link" href="/journal">@L["Open journal"]</a></div>
+            <div class="panel-content">
+                @if (recent.Count == 0) { <p class="muted">@L["No recorded alarms."]</p> }
+                @foreach (var alarm in recent)
+                {
+                    <div class="pair"><span class="mono">@UiText.Clock(alarm.Occurred)</span><a class="link" href="@("/journal?eventId=" + alarm.Id)">@Fault(alarm.Fault)</a></div>
+                }
+            </div>
+        </section>
+    </aside>
+</div>
+<dialog @ref="confirmation" aria-labelledby="command-title">
+    <form method="dialog"><button class="close" aria-label="@L["Close"]">×</button></form>
+    <h2 id="command-title">@L["Confirm parcel request"]</h2>
+    <p>@(pendingName is null ? "" : L[pendingName].Value) <span class="mono">@pendingValue</span></p>
+    <button class="primary" @onclick="Send" disabled="@busy">@L["Send request"]</button>
+</dialog>
+
+@code {
+    private static readonly string[] SignalIds = ["Speed", "Encoder", "Drive", "Optical", "GateActual", "LeftCount", "RightCount"];
+    private LinkSnapshot snapshot = default!;
+    private IReadOnlyDictionary<string, string> freshness = new Dictionary<string, string>();
+    private IReadOnlyList<Alarm> recent = [];
+    private readonly CancellationTokenSource stop = new();
+    private Task? polling;
+    private ElementReference confirmation;
+    private string? pendingName, pendingNode, lastOperation, outcome, statusCode;
+    private object? pendingValue;
+    private string speedInput = "", lastPayload = "";
+    private bool busy;
+    private int injection;
+    private bool Online => snapshot.State == LinkState.Online;
+    private string State => EnumValue("State", Contract.States);
+    private string ApplicationQuality => EnumValue("Quality", Contract.Quality);
+    private string GateRoute => Reading("GateActual")?.Value switch { "true" => L["Right"], "false" => L["Left"], _ => "—" };
+    private string Transfers => uint.TryParse(Reading("LeftCount")?.Value, out var left) && uint.TryParse(Reading("RightCount")?.Value, out var right)
+        ? ((ulong)left + right).ToString("N0", CultureInfo.CurrentCulture) : "—";
+
+    protected override void OnInitialized() => Refresh(alarms: true);
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) polling = Poll();
+        return Task.CompletedTask;
+    }
+
+    private async Task Poll()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(750));
+        var count = 0;
+        try
+        {
+            while (await timer.WaitForNextTickAsync(stop.Token))
+                await InvokeAsync(() => { Refresh(++count % 4 == 0); StateHasChanged(); });
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
+    }
+
+    private void Refresh(bool alarms)
+    {
+        snapshot = Client.Snapshot;
+        freshness = Client.Freshness;
+        if (alarms) recent = Store.Alarms().Take(3).ToArray();
+    }
+
+    private Observation? Reading(string signal) => snapshot.Signals.GetValueOrDefault(signal);
+    private string Value(string signal) => Reading(signal)?.Type == "Boolean" && Reading(signal)?.Value is { } value
+        ? L[value == "true" ? "On" : "Off"] : UiText.Value(Reading(signal));
+    private string Fault(int id) => Contract.Faults.ElementAtOrDefault(id) is { } name ? L[name] : "—";
+    private string EnumValue(string signal, string[] names) => int.TryParse(Reading(signal)?.Value, out var id) &&
+        names.ElementAtOrDefault(id) is { } name ? L[name] : "—";
+    private static string Number(double? number) => number?.ToString("0.##", CultureInfo.CurrentCulture) ?? "—";
+    private string Quality(string signal) => L[QualityKey(signal)];
+    private string QualityKey(string signal)
+    {
+        if (Reading(signal) is not { } reading) return "Unavailable";
+        if (!Online) return "Cached";
+        if (freshness.GetValueOrDefault(signal) == "source-time-frozen") return "Stale";
+        if (freshness.GetValueOrDefault(signal) == "source-time-unknown") return "Source time unknown";
+        return (reading.Status & 0xC0000000) switch { 0 => "Good", 0x40000000 => "Uncertain", _ => "Bad" };
+    }
+
+    private bool CanCommand(int value) => Online && !busy && Reading("AvailableCommands") is { Status: < 0x40000000 } signal &&
+        uint.TryParse(signal.Value, out var mask) && (mask & (1u << (value - 1))) != 0;
+
+    private Task ConfirmCommand(string name, int code) => Confirm(name, "Command", code);
+    private Task ConfirmInjection() => Confirm("Diagnostic injection", "Injection", injection);
+
+    private Task ConfirmSpeed()
+    {
+        if (!double.TryParse(speedInput, NumberStyles.AllowDecimalPoint, CultureInfo.CurrentCulture, out var speed) || speed is < 0.2 or > 1.5)
+        {
+            lastOperation = "Requested speed";
+            lastPayload = speedInput;
+            outcome = "Invalid speed. Enter a value from 0.2 to 1.5 m/s.";
+            statusCode = null;
+            return Task.CompletedTask;
+        }
+        return Confirm("Requested speed", "SpeedTarget", speed);
+    }
+
+    private async Task Confirm(string name, string node, object payload)
+    {
+        (pendingName, pendingNode, pendingValue) = (name, node, payload);
+        await Js.InvokeVoidAsync("vigil.showDialog", confirmation);
+    }
+
+    private async Task Send()
+    {
+        if (busy || pendingNode is null) return;
+        busy = true;
+        try
+        {
+            await Js.InvokeVoidAsync("vigil.closeDialog", confirmation);
+            lastOperation = pendingName;
+            lastPayload = pendingNode == "Command" ? "" : Convert.ToString(pendingValue, CultureInfo.CurrentCulture) ?? "";
+            outcome = "Request in progress";
+            statusCode = null;
+            var response = await Api.Post("/api/operations/commands/" + pendingNode, new { value = pendingValue });
+            outcome = response.Data.ValueKind == JsonValueKind.Object && response.Data.TryGetProperty("outcome", out var result)
+                ? ((WriteOutcome)result.GetInt32()).ToString() : response.Status is 0 or 502 ? "Ambiguous" : "The request failed. Try again.";
+            if (response.Data.ValueKind == JsonValueKind.Object && response.Data.TryGetProperty("status", out var status) && status.ValueKind == JsonValueKind.Number && status.TryGetUInt32(out var code))
+                statusCode = $"· 0x{code:X8}";
+            Refresh(alarms: true);
+        }
+        finally { busy = false; }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await stop.CancelAsync();
+        if (polling is not null) await polling;
+        stop.Dispose();
+    }
+}

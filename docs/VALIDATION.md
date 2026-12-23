@@ -10,7 +10,7 @@ dotnet test -c Release --no-build --no-restore
 
 Enable the wire gate with `VIGIL_WIRE_TEST=1`. On Windows with the verified binary, set `VIGIL_WIRE_DAEMON_WSL=Ubuntu-24.04` and `VIGIL_WIRE_DAEMON_EXE=/tmp/interlock-release-v1/interlockd`. On Linux set the latter to the native executable's absolute path. The wire fixture can start and stop the daemon it owns. Keep 4840 free for that mode. An externally started fresh daemon is also supported when no executable is configured; that test mode skips the controlled outage and daemon restart steps.
 
-To render the local design review, run `npm ci`, `npx playwright install chrome` and `npm test` in `design/review`. The capture records browser version, viewport extent, page errors and axe findings. Chrome viewport sizes are 1440 × 900 and 390 × 844 for this approval checkpoint.
+For application browser checks, build Release first, install locked packages with `npm ci --prefix tests/browser`, and install Chrome with `npx --prefix tests/browser playwright install chrome`. Use the same owned-daemon environment variables as the wire gate, then run `npm test --prefix tests/browser`. Set `VIGIL_CAPTURE=1` for the five-viewport matrix and axe, `VIGIL_RECORD=1` for the actual workflow recording, and `VIGIL_LIGHTHOUSE=1` for the authenticated historian audit. An existing pinned daemon must be stopped before the browser harness starts its own. The harness uses a fresh local database and temporary randomized credentials.
 
 ## Requirements traceability
 
@@ -23,15 +23,15 @@ To render the local design review, run `npm ci`, `npx playwright install chrome`
 | Trends and CSV | Bounded endpoint, deterministic extrema test, genuine accumulated telemetry and CSV assertions. |
 | Alarms, acknowledgment and audit | Durable parcel fault projection, concurrent acknowledgment, transaction rollback, real stale-injection alarm and authenticated acknowledgment. |
 | Independent archive and authorization | Deterministic generated catalogue, archive service dependency boundary, viewer denial, Engineer-only injection, Operator review, duplicate acknowledgment and account disabling. |
-| Localization | ASP.NET Core locale selection and cookie persistence are covered by HTTP tests. Core English and German UI strings are pending Blazor implementation. |
-| Five workspaces and responsiveness | [Design review and rendered captures](../design/review/REVIEW.md). Application-level Blazor, browser performance, usability, and accessibility validation follow approval. |
+| Localization | ASP.NET Core locale selection and cookie persistence are covered by HTTP tests. The browser harness visits all five German workspaces, checks the document language, and captures localized workflows. |
+| Five workspaces and responsiveness | The approved design is implemented in Blazor. Application browser evidence is recorded separately from the [design review](../design/review/REVIEW.md). |
 | Reproducible CI | [Workflow definition](../.github/workflows/verify.yml) pins the Interlock release and includes locked restore, package advisory gate, backend and design checks. Hosted execution remains pending. |
 
 ## Performance procedure
 
 The opt-in `BackendBenchmark` test runs an owned pinned simulator and actual ASP.NET Core host. It issues one speed-target write per second during a running parcel simulation, observes the matching value, and queries diagnostics and two history signals. Set `VIGIL_BENCH_OUT` to an absolute JSON output path. Set `VIGIL_BENCH_SECONDS` to 60 for the short workload or 900 for a bounded stability run.
 
-Write-response, write-to-observed and HTTP timings use one Windows client monotonic clock. The observed interval includes polling. Commit gauges are sampled from the most recent SQLite batch and may repeat. CPU and working set in this fixture include the .NET test process and test runner. The 60-second workload is preliminary backend evidence, with browser timing and longer stability deferred until there is an implemented workstation.
+Write-response, write-to-observed and HTTP timings use one Windows client monotonic clock. The observed interval includes polling. Commit gauges are sampled from the most recent SQLite batch and may repeat. CPU and working set in this fixture include the .NET test process and test runner. Keep the 60-second and 900-second runs separate. Browser workflows record client-observed link interruption and reconnect timing and a separate Lighthouse audit; these have different measurement boundaries.
 
 ## Troubleshooting
 

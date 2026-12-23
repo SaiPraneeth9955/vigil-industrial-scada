@@ -1,0 +1,370 @@
+{
+  "browser": "159.0.8154.113",
+  "checks": [
+    {
+      "workspace": "operations",
+      "width": 1920,
+      "height": 1080,
+      "violations": []
+    },
+    {
+      "workspace": "historian",
+      "width": 1920,
+      "height": 1080,
+      "violations": []
+    },
+    {
+      "workspace": "journal",
+      "width": 1920,
+      "height": 1080,
+      "violations": []
+    },
+    {
+      "workspace": "archive",
+      "width": 1920,
+      "height": 1080,
+      "violations": []
+    },
+    {
+      "workspace": "diagnostics",
+      "width": 1920,
+      "height": 1080,
+      "violations": []
+    },
+    {
+      "workspace": "operations",
+      "width": 1440,
+      "height": 900,
+      "violations": []
+    },
+    {
+      "workspace": "historian",
+      "width": 1440,
+      "height": 900,
+      "violations": []
+    },
+    {
+      "workspace": "journal",
+      "width": 1440,
+      "height": 900,
+      "violations": []
+    },
+    {
+      "workspace": "archive",
+      "width": 1440,
+      "height": 900,
+      "violations": []
+    },
+    {
+      "workspace": "diagnostics",
+      "width": 1440,
+      "height": 900,
+      "violations": []
+    },
+    {
+      "workspace": "operations",
+      "width": 1280,
+      "height": 720,
+      "violations": []
+    },
+    {
+      "workspace": "historian",
+      "width": 1280,
+      "height": 720,
+      "violations": []
+    },
+    {
+      "workspace": "journal",
+      "width": 1280,
+      "height": 720,
+      "violations": []
+    },
+    {
+      "workspace": "archive",
+      "width": 1280,
+      "height": 720,
+      "violations": []
+    },
+    {
+      "workspace": "diagnostics",
+      "width": 1280,
+      "height": 720,
+      "violations": []
+    },
+    {
+      "workspace": "operations",
+      "width": 1024,
+      "height": 768,
+      "violations": []
+    },
+    {
+      "workspace": "historian",
+      "width": 1024,
+      "height": 768,
+      "violations": []
+    },
+    {
+      "workspace": "journal",
+      "width": 1024,
+      "height": 768,
+      "violations": []
+    },
+    {
+      "workspace": "archive",
+      "width": 1024,
+      "height": 768,
+      "violations": []
+    },
+    {
+      "workspace": "diagnostics",
+      "width": 1024,
+      "height": 768,
+      "violations": []
+    },
+    {
+      "workspace": "operations",
+      "width": 390,
+      "height": 844,
+      "violations": []
+    },
+    {
+      "workspace": "historian",
+      "width": 390,
+      "height": 844,
+      "violations": []
+    },
+    {
+      "workspace": "journal",
+      "width": 390,
+      "height": 844,
+      "violations": []
+    },
+    {
+      "workspace": "archive",
+      "width": 390,
+      "height": 844,
+      "violations": []
+    },
+    {
+      "workspace": "diagnostics",
+      "width": 390,
+      "height": 844,
+      "violations": []
+    },
+    {
+      "workspace": "operations",
+      "language": "de",
+      "width": 1440,
+      "height": 900,
+      "violations": []
+    },
+    {
+      "workspace": "historian",
+      "language": "de",
+      "width": 1440,
+      "height": 900,
+      "violations": []
+    },
+    {
+      "workspace": "journal",
+      "language": "de",
+      "width": 1440,
+      "height": 900,
+      "violations": []
+    },
+    {
+      "workspace": "archive",
+      "language": "de",
+      "width": 1440,
+      "height": 900,
+      "violations": []
+    },
+    {
+      "workspace": "diagnostics",
+      "language": "de",
+      "width": 1440,
+      "height": 900,
+      "violations": []
+    }
+  ],
+  "timings": [
+    {
+      "route": "/diagnostics",
+      "browserHeadingMs": 73.68780000000015
+    },
+    {
+      "route": "/archive",
+      "browserHeadingMs": 149.78740000000016
+    },
+    {
+      "route": "/archive",
+      "browserHeadingMs": 87.82899999999972
+    },
+    {
+      "route": "/",
+      "browserHeadingMs": 78.95309999999972
+    },
+    {
+      "route": "/historian",
+      "browserHeadingMs": 105.68119999999908
+    },
+    {
+      "route": "/",
+      "browserHeadingMs": 77.97130000000107
+    },
+    {
+      "route": "/journal",
+      "browserHeadingMs": 101.20910000000003
+    },
+    {
+      "route": "/",
+      "browserHeadingMs": 75.61180000000058
+    },
+    {
+      "route": "/archive",
+      "browserHeadingMs": 72.57880000000114
+    },
+    {
+      "route": "/",
+      "browserHeadingMs": 76.22339999999895
+    },
+    {
+      "route": "/historian",
+      "browserHeadingMs": 105.99419999999736
+    },
+    {
+      "route": "/journal?eventId=1",
+      "browserHeadingMs": 92.56630000000223
+    },
+    {
+      "route": "/archive",
+      "browserHeadingMs": 85.64289999999892
+    },
+    {
+      "route": "/diagnostics",
+      "browserHeadingMs": 114.4240000000027
+    },
+    {
+      "route": "/",
+      "browserHeadingMs": 83.93570000000182
+    },
+    {
+      "route": "/historian",
+      "browserHeadingMs": 67.57549999999901
+    },
+    {
+      "route": "/journal?eventId=1",
+      "browserHeadingMs": 72.75799999999799
+    },
+    {
+      "route": "/archive",
+      "browserHeadingMs": 73.4152000000031
+    },
+    {
+      "route": "/diagnostics",
+      "browserHeadingMs": 82.53369999999995
+    },
+    {
+      "route": "/",
+      "browserHeadingMs": 78.72859999999855
+    },
+    {
+      "route": "/historian",
+      "browserHeadingMs": 74.94549999999799
+    },
+    {
+      "route": "/journal?eventId=1",
+      "browserHeadingMs": 76.70209999999861
+    },
+    {
+      "route": "/archive",
+      "browserHeadingMs": 74.79279999999926
+    },
+    {
+      "route": "/diagnostics",
+      "browserHeadingMs": 78.0119999999988
+    },
+    {
+      "route": "/",
+      "browserHeadingMs": 76.10499999999956
+    },
+    {
+      "route": "/historian",
+      "browserHeadingMs": 72.08359999999811
+    },
+    {
+      "route": "/journal?eventId=1",
+      "browserHeadingMs": 71.03410000000076
+    },
+    {
+      "route": "/archive",
+      "browserHeadingMs": 70.1469999999972
+    },
+    {
+      "route": "/diagnostics",
+      "browserHeadingMs": 71.15699999999924
+    },
+    {
+      "route": "/",
+      "browserHeadingMs": 73.64170000000013
+    },
+    {
+      "route": "/historian",
+      "browserHeadingMs": 63.859700000000885
+    },
+    {
+      "route": "/journal?eventId=1",
+      "browserHeadingMs": 68.35050000000047
+    },
+    {
+      "route": "/archive",
+      "browserHeadingMs": 75.70089999999982
+    },
+    {
+      "route": "/diagnostics",
+      "browserHeadingMs": 80.14990000000034
+    },
+    {
+      "route": "/",
+      "browserHeadingMs": 88.82839999999851
+    },
+    {
+      "route": "/historian",
+      "browserHeadingMs": 68.76900000000023
+    },
+    {
+      "route": "/journal?eventId=1",
+      "browserHeadingMs": 72.73979999999938
+    },
+    {
+      "route": "/archive",
+      "browserHeadingMs": 71.46099999999933
+    },
+    {
+      "route": "/diagnostics",
+      "browserHeadingMs": 81.10829999999987
+    }
+  ],
+  "startupMs": 169.84239999999954,
+  "offlineDetectionMs": 930.0630000000001,
+  "recoveryMs": 101.06760000000031,
+  "assets": [
+    "vigil-demo.webm",
+    "screens/operations-1440.png",
+    "screens/historian-1440.png",
+    "screens/journal-1440.png",
+    "screens/archive-1440.png",
+    "screens/diagnostics-1440.png",
+    "screens/operations-390.png",
+    "screens/historian-390.png",
+    "screens/journal-390.png",
+    "screens/archive-390.png",
+    "screens/diagnostics-390.png",
+    "screens/operations-de.png",
+    "screens/historian-de.png",
+    "screens/journal-de.png",
+    "screens/archive-de.png",
+    "screens/diagnostics-de.png"
+  ],
+  "errors": []
+}

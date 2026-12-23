@@ -1,0 +1,195 @@
+@page "/diagnostics"
+@attribute [Authorize]
+@inject Contract Contract
+@inject InterlockClient Client
+@inject Vigil.Host.Persistence.Historian Ingestion
+@inject VigilStore Store
+@inject BrowserApi Api
+<PageTitle>@L["System Diagnostics & Validation"] · Vigil</PageTitle>
+<WorkspaceHeading Title="System Diagnostics & Validation" Subtitle="Connection, ingestion, and validation">
+    <button @onclick="Reload">@L["Refresh"]</button>
+</WorkspaceHeading>
+
+<AuthorizeView Roles="@Roles.Engineer">
+    <Authorized>
+        <div class="main-grid">
+            <div class="stack">
+                <section class="panel">
+                    <div class="panel-head"><h2>@L["Contract validation"]</h2>
+                        <span class="pill @(snapshot.State == LinkState.Online ? "good" : "warn")">@L[snapshot.State.ToString()]</span></div>
+                    <div class="table-overflow" tabindex="0" role="region" aria-label="@L["Contract validation"]">
+                        <table>
+                            <thead><tr><th scope="col">@L["Check"]</th><th scope="col">@L["Declared"]</th><th scope="col">@L["Observed"]</th></tr></thead>
+                            <tbody>
+                                <tr><td>@L["Namespace"]</td><td class="mono">@Contract.NamespaceUri</td><td>@L[snapshot.ValidatedNodes > 0 ? "Resolved" : "Unavailable"]</td></tr>
+                                <tr><td>@L["Scalar nodes and access"]</td><td>@Contract.Nodes.Length</td><td>@snapshot.ValidatedNodes</td></tr>
+                                <tr><td>@L["Publishing interval"]</td><td>@Contract.SamplingMs ms</td><td>@Format(snapshot.PublishingMs) ms</td></tr>
+                                <tr><td>@L["Maximum revised sampling interval"]</td><td>@Contract.SamplingMs ms</td><td>@Format(snapshot.MaxSamplingMs) ms</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <details class="panel-content"><summary>@L["Contract provenance"]</summary>
+                        <dl><dt>@L["Release commit"]</dt><dd class="mono wrap">@Contract.Release</dd><dt>SHA-256</dt><dd class="mono wrap">@Contract.Sha256</dd></dl></details>
+                </section>
+                <section class="panel">
+                    <div class="panel-head"><h2>@L["Session history"]</h2></div>
+                    <div class="table-overflow" tabindex="0" role="region" aria-label="@L["Session history"]">
+                        <table><thead><tr><th scope="col">@L["Recorded UTC"]</th><th scope="col">@L["Session"]</th><th scope="col">@L["Result"]</th></tr></thead>
+                            <tbody>
+                                @foreach (var item in audit.Where(item => item.Action == "opcua.session").Take(20))
+                                {
+                                    <tr><td class="mono">@UiText.Time(item.Time)</td><td class="mono">@item.Target</td><td>@AuditResult(item.Outcome)</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (!audit.Any(item => item.Action == "opcua.session")) { <p class="panel-content muted">@L["No session transitions recorded."]</p> }
+                </section>
+                <section class="panel">
+                    <div class="panel-head"><h2>@L["Verification evidence"]</h2></div>
+                    <div class="panel-content evidence-list">
+                        <a class="link" href="/api/evidence/backend-60s.json" download>@L["Backend workload · 60 seconds"]</a>
+                        @if (HasStability) { <a class="link" href="/api/evidence/backend-900s.json" download>@L["Live stability · 15 minutes"]</a> }
+                        <a class="link" href="/api/evidence/BACKEND.md" download>@L["Wire verification and performance notes"]</a>
+                        @if (HasAcceptance) { <a class="link" href="/api/evidence/ACCEPTANCE.md" download>@L["Release acceptance report"]</a> }
+                    </div>
+                </section>
+                <section class="panel">
+                    <div class="panel-head"><h2>@L["Application audit"]</h2></div>
+                    <div class="table-overflow" tabindex="0" role="region" aria-label="@L["Application audit"]">
+                        <table><thead><tr><th scope="col">@L["Recorded UTC"]</th><th scope="col">@L["Actor"]</th><th scope="col">@L["Action"]</th><th scope="col">@L["Result"]</th></tr></thead>
+                            <tbody>@foreach (var item in audit.Take(30))
+                                {
+                                    <tr><td class="mono">@UiText.Clock(item.Time)</td><td>@item.Actor</td><td><strong>@L[item.Action]</strong><small class="cell-meta">@item.Target · @item.Correlation</small></td><td>@AuditResult(item.Outcome)</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <aside class="stack">
+                <section class="panel">
+                    <div class="panel-head"><h2>@L["Session health"]</h2><small>OPC UA</small></div>
+                    <div class="panel-content">
+                        <div class="pair"><span>@L["Endpoint"]</span><strong class="mono">127.0.0.1:4840</strong></div>
+                        <div class="pair"><span>@L["Transport"]</span><strong>@L[snapshot.State.ToString()]</strong></div>
+                        <div class="pair"><span>@L["Attempts"]</span><strong>@snapshot.Attempts</strong></div>
+                        <div class="pair"><span>@L["Last state change UTC"]</span><strong class="mono">@UiText.Clock(snapshot.ChangedAt)</strong></div>
+                        @if (snapshot.Detail is { } detail) { <details><summary>@L["Protocol detail"]</summary><p class="wrap mono">@detail</p></details> }
+                    </div>
+                </section>
+                <section class="panel">
+                    <div class="panel-head"><h2>@L["Historian ingestion"]</h2></div>
+                    <div class="panel-content">
+                        <label class="label" for="queue">@L["Queue occupancy"] · @metrics.QueueDepth / @metrics.Capacity</label>
+                        <meter id="queue" value="@metrics.QueueDepth" max="@metrics.Capacity"></meter>
+                        @foreach (var row in Counters)
+                        {
+                            <div class="pair"><span>@L[row.Label]</span><strong class="mono">@row.Value.ToString("N0", CultureInfo.CurrentCulture)</strong></div>
+                        }
+                        <div class="pair"><span>@L["Latest batch commit"]</span><strong class="mono">@Format(metrics.LastCommitMs) ms</strong></div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </Authorized>
+</AuthorizeView>
+
+<AuthorizeView Roles="@Roles.Administrator">
+    <Authorized>
+        <div class="main-grid">
+            <section class="panel">
+                <div class="panel-head"><h2>@L["Local accounts"]</h2></div>
+                <div class="table-overflow" tabindex="0" role="region" aria-label="@L["Local accounts"]">
+                    <table><thead><tr><th scope="col">@L["User name"]</th><th scope="col">@L["Role"]</th><th scope="col">@L["Status"]</th><th scope="col">@L["Action"]</th></tr></thead>
+                        <tbody>@foreach (var account in accounts)
+                            {
+                                <tr><td>@account.Name</td><td>@L[account.Role]</td><td>@L[account.Enabled ? "Enabled" : "Disabled"]</td><td><button class="link" @onclick="() => Toggle(account)">@L[account.Enabled ? "Disable" : "Enable"]</button></td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panel-head"><h2>@L["Create account"]</h2></div>
+                <form class="panel-content form-stack" @onsubmit="Create" @onsubmit:preventDefault>
+                    <label for="name">@L["User name"]</label><input id="name" required maxlength="32" @bind="name" />
+                    <label for="password">@L["Password"]</label><input id="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128" @bind="password" />
+                    <label for="role">@L["Role"]</label><select id="role" @bind="role">
+                        @foreach (var item in AccountRoles) { <option value="@item">@L[item]</option> }
+                    </select>
+                    <button type="submit" class="primary" disabled="@busy">@L["Create account"]</button>
+                    @if (message is not null) { <p role="status" class="notice">@L[message]</p> }
+                </form>
+            </section>
+        </div>
+    </Authorized>
+</AuthorizeView>
+<AuthorizeView Roles="Viewer,Operator"><Authorized><p class="notice">@L["Engineer access is required to inspect system diagnostics."]</p></Authorized></AuthorizeView>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState> Auth { get; set; } = default!;
+    private LinkSnapshot snapshot = default!;
+    private HistorianMetrics metrics = default!;
+    private IReadOnlyList<Audit> audit = [];
+    private IReadOnlyList<UserSummary> accounts = [];
+    private static readonly string[] AccountRoles = [Roles.Viewer, Roles.Operator, Roles.Engineer, Roles.Administrator];
+    private string name = "", password = "", role = Roles.Viewer;
+    private bool busy;
+    private string? message;
+    private bool HasStability => File.Exists(Path.Combine(AppContext.BaseDirectory, "evidence", "backend-900s.json"));
+    private bool HasAcceptance => File.Exists(Path.Combine(AppContext.BaseDirectory, "evidence", "ACCEPTANCE.md"));
+    private (string Label, long Value)[] Counters =>
+    [
+        ("Observations offered", metrics.Offered), ("Persisted", metrics.Inserted), ("Duplicates", metrics.Duplicates),
+        ("Dropped", metrics.Dropped), ("Failed", metrics.Failed)
+    ];
+
+    protected override Task OnInitializedAsync() => Reload();
+
+    private async Task Reload()
+    {
+        var user = (await Auth).User;
+        if (user.IsInRole(Roles.Engineer))
+        {
+            snapshot = Client.Snapshot;
+            metrics = Ingestion.Metrics;
+            audit = Store.AuditHistory();
+        }
+        if (user.IsInRole(Roles.Administrator)) accounts = Store.Users();
+    }
+
+    private async Task Create()
+    {
+        if (busy) return;
+        busy = true;
+        try
+        {
+            var response = await Api.Post("/api/users", new { name, password, role });
+            message = response.Ok ? "Account created." : response.Status == 409 ? "An account with this name already exists." : "Check the account name and password length.";
+            if (response.Ok) { name = ""; await Reload(); }
+        }
+        finally { busy = false; password = ""; }
+    }
+
+    private async Task Toggle(UserSummary account)
+    {
+        var response = await Api.Post($"/api/users/{Uri.EscapeDataString(account.Name)}/enabled", new { enabled = !account.Enabled });
+        message = response.Ok ? "Account updated." : "The account could not be changed.";
+        await Reload();
+    }
+
+    private string AuditResult(string outcome)
+    {
+        var separator = outcome.IndexOf(" (", StringComparison.Ordinal);
+        var key = separator > 0 ? outcome[..separator] : outcome;
+        var suffix = separator > 0 ? outcome[separator..] : "";
+        key = key switch
+        {
+            "accepted" => "Accepted", "recorded" => "Recorded", "enabled" => "Enabled", "disabled" => "Disabled", _ => key
+        };
+        return L[key].Value + suffix;
+    }
+
+    private static string Format(double? value) => value?.ToString("0.##", CultureInfo.CurrentCulture) ?? "—";
+}

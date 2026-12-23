@@ -1,0 +1,19 @@
+<Router AppAssembly="typeof(App).Assembly">
+    <Found Context="route">
+        <ErrorBoundary @key="route.PageType">
+        <ChildContent>
+        <AuthorizeRouteView RouteData="route" DefaultLayout="typeof(ConsoleLayout)">
+            <NotAuthorized>
+                <section class="panel panel-content">
+                    <h1>@L["Access required"]</h1>
+                    <p>@L["Sign in with an authorized local account."]</p>
+                    <a class="link" href="/sign-in">@L["Sign in"]</a>
+                </section>
+            </NotAuthorized>
+        </AuthorizeRouteView>
+        </ChildContent>
+        <ErrorContent><p class="notice error" role="alert">@L["The workspace could not load. Refresh to try again."]</p></ErrorContent>
+        </ErrorBoundary>
+        <FocusOnNavigate RouteData="route" Selector="h1" />
+    </Found>
+</Router>

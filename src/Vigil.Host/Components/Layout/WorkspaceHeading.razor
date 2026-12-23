@@ -1,0 +1,12 @@
+<div class="context"><span><b>@L[Scope]</b> &nbsp;/&nbsp; @L[Source]</span><span class="mono">VGL-01</span></div>
+<div class="heading">
+    <div><h1 tabindex="-1">@L[Title]</h1><p>@L[Subtitle]</p></div>
+    @ChildContent
+</div>
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Subtitle { get; set; } = "";
+    [Parameter] public string Scope { get; set; } = "Supervision";
+    [Parameter] public string Source { get; set; } = "Interlock simulation";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,92 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Nav
+@inject BrowserApi Api
+@inject IJSRuntime Js
+<a class="skip" href="#workspace">@L["Skip to workspace"]</a>
+<header class="mast">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span><span>VIGIL</span><span class="brand-caption">@L["Supervisory workstation"]</span></a>
+    <div class="mast-tools">
+        <AuthorizeView>
+            <Authorized Context="account">
+                <span class="account-label">@account.User.Identity?.Name <span aria-hidden="true">·</span> @L[account.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "Viewer"]</span>
+                <label class="concept-label"><span>@L["Language"]</span>
+                    <select aria-label="@L["Language"]" value="@Language" @onchange="ChangeLanguage">
+                        <option value="en">EN</option><option value="de">DE</option>
+                    </select>
+                </label>
+                <button class="mast-button" @onclick="SignOut">@L["Sign out"]</button>
+            </Authorized>
+            <NotAuthorized>
+                <a class="mast-button" href="/sign-in?culture=en" data-enhance-nav="false" lang="en">EN</a>
+                <a class="mast-button" href="/sign-in?culture=de" data-enhance-nav="false" lang="de">DE</a>
+            </NotAuthorized>
+        </AuthorizeView>
+    </div>
+</header>
+<AuthorizeView>
+    <Authorized>
+        <nav class="work-nav" aria-label="@L["Workspaces"]">
+            @foreach (var item in Pages)
+            {
+                <NavLink href="@item.Path" Match="NavLinkMatch.All"><span class="nav-icon" aria-hidden="true">@item.Icon</span>@L[item.Title]</NavLink>
+            }
+        </nav>
+        <nav class="mobile-nav" aria-label="@L["Workspaces"]">
+            <label for="workspace-menu">@L["Workspace"]</label>
+            <select id="workspace-menu" value="@CurrentPath" @onchange="Choose">
+                @foreach (var item in Pages)
+                {
+                    <option value="@item.Path">@L[item.Title]</option>
+                }
+            </select>
+        </nav>
+    </Authorized>
+</AuthorizeView>
+<main id="workspace" tabindex="-1">
+    @if (failed)
+    {
+        <p class="notice error" role="alert">@L["The request failed. Try again."]</p>
+    }
+    @Body
+</main>
+<footer><span>@L["Educational simulation · parcel line and fictional archive"]</span><span class="mono">UTC · @Language.ToUpperInvariant()</span></footer>
+
+@code {
+    private static readonly (string Path, string Title, string Icon)[] Pages =
+    [
+        ("/", "Operations Overview", "▤"), ("/historian", "Historian & Trends", "⌁"),
+        ("/journal", "Alarm & Event Journal", "◇"), ("/archive", "Batch Archive Review", "▥"),
+        ("/diagnostics", "System Diagnostics & Validation", "⊞")
+    ];
+
+    private string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    private string CurrentPath => new Uri(Nav.Uri).AbsolutePath;
+    private bool failed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await Js.InvokeVoidAsync("vigil.ready");
+    }
+
+    private void Choose(ChangeEventArgs args)
+    {
+        if (args.Value is string path && Pages.Any(item => item.Path == path))
+            Nav.NavigateTo(path);
+    }
+
+    private async Task ChangeLanguage(ChangeEventArgs args)
+    {
+        var lang = args.Value?.ToString();
+        if (lang is not ("en" or "de")) return;
+        var response = await Api.Post("/api/locale/" + lang);
+        if (response.Ok) Nav.NavigateTo(Nav.Uri, forceLoad: true);
+        else failed = true;
+    }
+
+    private async Task SignOut()
+    {
+        var response = await Api.Post("/api/session/logout");
+        if (response.Ok) Nav.NavigateTo("/sign-in", forceLoad: true);
+        else failed = true;
+    }
+}

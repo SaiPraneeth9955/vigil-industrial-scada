@@ -1,0 +1,161 @@
+@page "/journal"
+@attribute [Authorize]
+@inject Contract Contract
+@inject VigilStore Store
+@inject ArchiveReview Archive
+@inject BrowserApi Api
+@inject IJSRuntime Js
+<PageTitle>@L["Alarm & Event Journal"] · Vigil</PageTitle>
+<WorkspaceHeading Title="Alarm & Event Journal" Subtitle="Inspect diagnostic events and record supervisory review">
+    <span class="pill warn">@Rows.Count(row => row.Reviewed is null) @L["awaiting review"]</span>
+</WorkspaceHeading>
+<div class="main-grid">
+    <section class="panel">
+        <div class="panel-head"><h2>@L["Event register"]</h2><button @onclick="Refresh">@L["Refresh"]</button></div>
+        <div class="toolbar journal-toolbar">
+            <label>@L["Search"] <input type="search" @bind="search" @bind:event="oninput" /></label>
+            <label>@L["Source"] <select aria-label="@L["Source"]" @bind="source"><option value="">@L["All"]</option><option value="live">Interlock</option><option value="archive">@L["Archive"]</option></select></label>
+            <label>@L["Severity"] <select aria-label="@L["Severity"]" @bind="severity"><option value="">@L["All"]</option>@foreach (var item in Severities) { <option value="@item">@L[item]</option> }</select></label>
+            <label>@L["Lifecycle"] <select aria-label="@L["Lifecycle"]" @bind="lifecycle"><option value="">@L["All"]</option>@foreach (var item in Lifecycles) { <option value="@item">@L[item]</option> }</select></label>
+            <label>@L["Review"] <select aria-label="@L["Review"]" @bind="review"><option value="">@L["All"]</option><option value="open">@L["Pending"]</option><option value="done">@L["Reviewed"]</option></select></label>
+            <button class="push" @onclick="Export" disabled="@(!Filtered.Any())">@L["Export CSV"]</button>
+        </div>
+        <div class="table-overflow" tabindex="0" role="region" aria-label="@L["Event register"]">
+            <table>
+                <thead><tr><th scope="col">@L["Occurred UTC"]</th><th scope="col">@L["Severity"]</th><th scope="col">@L["Diagnostic event"]</th><th scope="col">@L["Lifecycle"]</th><th scope="col">@L["Review"]</th></tr></thead>
+                <tbody>
+                    @foreach (var row in Filtered)
+                    {
+                        <tr @key="row.Key" class="@(selected?.Key == row.Key ? "selected-row" : null)">
+                            <td class="mono">@UiText.Time(row.Time)</td>
+                            <td><span class="pill @SeverityClass(row.Severity)">@L[row.Severity]</span></td>
+                            <td><button type="button" class="link" @onclick="() => Select(row)">@L[row.Name]</button><small class="cell-meta">@row.Source</small></td>
+                            <td>@L[row.State]</td>
+                            <td><span class="pill @(row.Reviewed is null ? "warn" : "good")">@L[row.Reviewed is null ? "Pending" : "Reviewed"]</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Filtered.Any())
+        {
+            <p class="panel-content muted">@L["No events match these filters."]</p>
+        }
+        @if (before is not null || oldest is not null)
+        {
+            <div class="caption">
+                <button disabled="@(before is null)" @onclick="Latest">@L["Latest events"]</button>
+                <button disabled="@(oldest is null)" @onclick="Older">@L["Older events"]</button>
+            </div>
+        }
+    </section>
+    <aside class="panel">
+        <div class="panel-head"><h2>@L["Event review"]</h2></div>
+        <div class="panel-content">
+            @if (selected is { } viewed)
+            {
+                <h3 tabindex="-1" @ref="detailHeading">@L[viewed.Name]</h3>
+                <div class="pair"><span>@L["Source"]</span><strong>@viewed.Source</strong></div>
+                <div class="pair"><span>@L["Occurred UTC"]</span><strong class="mono">@UiText.Time(viewed.Time)</strong></div>
+                <div class="pair"><span>@L["Lifecycle"]</span><strong>@L[viewed.State]</strong></div>
+                <div class="pair"><span>@L["Cleared UTC"]</span><strong class="mono">@UiText.Time(viewed.Cleared)</strong></div>
+                <div class="pair"><span>@L["Acknowledged UTC"]</span><strong class="mono">@UiText.Time(viewed.Reviewed)</strong></div>
+                <div class="pair"><span>@L["Reviewer"]</span><strong>@(viewed.Reviewer ?? "—")</strong></div>
+                @if (viewed.Note is not null) { <p class="note pre-wrap">@viewed.Note</p> }
+                <AuthorizeView Roles="@Roles.Operator">
+                    <Authorized>
+                        @if (viewed.Reviewed is null)
+                        {
+                            <form class="form-stack review-form" @onsubmit="Acknowledge" @onsubmit:preventDefault>
+                                <label for="alarm-note">@L["Reviewer note"]</label>
+                                <textarea id="alarm-note" maxlength="500" rows="3" @bind="note"></textarea>
+                                <button type="submit" class="primary" disabled="@busy">@L["Acknowledge event"]</button>
+                            </form>
+                        }
+                    </Authorized>
+                </AuthorizeView>
+            }
+            else { <p class="muted">@L["Select an event to inspect it."]</p> }
+            @if (message is not null) { <p class="notice" role="status">@L[message]</p> }
+        </div>
+    </aside>
+</div>
+
+@code {
+    private static readonly string[] Severities = ["High", "Warning", "Advisory"];
+    private static readonly string[] Lifecycles = ["Active", "Cleared", "Recorded"];
+    [SupplyParameterFromQuery] public long? EventId { get; set; }
+    private string search = "", source = "", severity = "", lifecycle = "", review = "", note = "";
+    private string? message;
+    private bool busy, focusDetails;
+    private ElementReference detailHeading;
+    private long? before, oldest;
+    private IReadOnlyList<JournalRow> Rows { get; set; } = [];
+    private JournalRow? selected;
+
+    private IEnumerable<JournalRow> Filtered => Rows.Where(row =>
+        (source.Length == 0 || source == (row.RecordId is null ? "live" : "archive")) &&
+        (severity.Length == 0 || severity == row.Severity) &&
+        (lifecycle.Length == 0 || lifecycle == row.State) &&
+        (review.Length == 0 || (review == "done") == (row.Reviewed is not null)) &&
+        (search.Length == 0 || $"{L[row.Name]} {row.Source} {row.Reviewer} {row.Note}".Contains(search, StringComparison.CurrentCultureIgnoreCase)));
+
+    protected override void OnParametersSet()
+    {
+        Refresh();
+        if (EventId is { } id) selected = Rows.FirstOrDefault(row => row.RecordId is null && row.Id == id);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!focusDetails) return;
+        focusDetails = false;
+        await detailHeading.FocusAsync();
+    }
+
+    private void Select(JournalRow row) { selected = row; note = ""; message = null; focusDetails = true; }
+    private void Latest() { before = null; Refresh(); }
+    private void Older() { before = oldest; Refresh(); }
+
+    private void Refresh()
+    {
+        var live = Store.Alarms(before: before);
+        oldest = live.Count == 500 ? live[^1].Id : null;
+        var current = live.Select(item => new JournalRow(
+            "live-" + item.Id, item.Id, null, "Interlock", Contract.Faults.ElementAtOrDefault(item.Fault) ?? "Unknown",
+            item.Fault >= 4 ? "High" : "Warning", item.Cleared is null ? "Active" : "Cleared",
+            item.Occurred, item.Cleared, item.Acknowledged, item.Reviewer, item.Note));
+        var historical = before is null ? Archive.Events().Select(item => new JournalRow(
+            item.Id + "/" + item.Event, item.Event, item.Id, item.Id, item.Occurrence.Description,
+            item.Occurrence.Severity, "Recorded", item.Occurrence.RecordedAt, null, item.Review?.Time,
+            item.Review?.Actor, item.Review?.Note)) : [];
+        Rows = current.Concat(historical).OrderByDescending(row => row.Time).ToArray();
+        if (selected is not null) selected = Rows.FirstOrDefault(row => row.Key == selected.Key);
+    }
+
+    private async Task Acknowledge()
+    {
+        if (busy || selected is null) return;
+        busy = true;
+        try
+        {
+            var path = selected.RecordId is { } archive ? $"/api/archive/{archive}/events/{selected.Id}/acknowledge" : $"/api/alarms/{selected.Id}/acknowledge";
+            var response = await Api.Post(path, new { note });
+            message = response.Ok ? "Review recorded." : response.Status == 409 ? "The event has already been reviewed." : "The request failed. Try again.";
+            Refresh();
+        }
+        finally { busy = false; }
+    }
+
+    private async Task Export()
+    {
+        var data = Filtered.Select(row => new string?[] { row.Key, row.Source, row.Name, row.Severity, row.State, row.Time.ToString("O"),
+            row.Cleared?.ToString("O"), row.Reviewed?.ToString("O"), row.Reviewer, row.Note });
+        var csv = Csv.Encode(data.Prepend(["id", "source", "event", "severity", "state", "occurredUtc", "clearedUtc", "acknowledgedUtc", "reviewer", "note"]).ToArray());
+        await Js.InvokeVoidAsync("vigil.saveCsv", Convert.ToBase64String(csv), "vigil-journal.csv");
+    }
+
+    private static string SeverityClass(string severity) => severity switch { "High" => "alert", "Warning" => "warn", _ => "" };
+    private sealed record JournalRow(string Key, long Id, string? RecordId, string Source, string Name,
+        string Severity, string State, DateTimeOffset Time, DateTimeOffset? Cleared, DateTimeOffset? Reviewed, string? Reviewer, string? Note);
+}

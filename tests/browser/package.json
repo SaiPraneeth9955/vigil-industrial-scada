@@ -1,0 +1,11 @@
+{
+  "name": "vigil-workstation-verification",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": { "test": "node workstation.cjs" },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "lighthouse": "13.8.0",
+    "playwright": "1.63.0"
+  }
+}

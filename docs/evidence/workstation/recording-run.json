@@ -1,0 +1,49 @@
+{
+  "browser": "159.0.8154.113",
+  "checks": [],
+  "timings": [
+    {
+      "route": "/diagnostics",
+      "browserHeadingMs": 97.12049999999999
+    },
+    {
+      "route": "/archive",
+      "browserHeadingMs": 111.96289999999954
+    },
+    {
+      "route": "/archive",
+      "browserHeadingMs": 113.58250000000044
+    },
+    {
+      "route": "/",
+      "browserHeadingMs": 86.58770000000004
+    },
+    {
+      "route": "/historian",
+      "browserHeadingMs": 98.55689999999959
+    },
+    {
+      "route": "/",
+      "browserHeadingMs": 76.85180000000037
+    },
+    {
+      "route": "/journal",
+      "browserHeadingMs": 100.12430000000313
+    },
+    {
+      "route": "/",
+      "browserHeadingMs": 76.4326000000001
+    },
+    {
+      "route": "/archive",
+      "browserHeadingMs": 84.25089999999909
+    }
+  ],
+  "startupMs": 174.64880000000085,
+  "offlineDetectionMs": 960.714100000001,
+  "recoveryMs": 85.71939999999813,
+  "assets": [
+    "vigil-demo.webm"
+  ],
+  "errors": []
+}

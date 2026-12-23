@@ -11,7 +11,7 @@ using Vigil.Host.Persistence;
 namespace Vigil.Host.Integration;
 
 public sealed class InterlockClient(Contract contract, Historian historian, ILogger<InterlockClient> logger,
-    IConfiguration configuration) : BackgroundService
+    IConfiguration configuration, VigilStore store) : BackgroundService
 {
     private readonly object gate = new();
     private static readonly ITelemetryContext UaTelemetry = DefaultTelemetry.Create(_ => { });
@@ -164,6 +164,7 @@ public sealed class InterlockClient(Contract contract, Historian historian, ILog
 
             logger.LogInformation("Interlock session {Session}: {Nodes} validated nodes at {Interval} ms",
                 sessionId, contract.Nodes.Length, subscription.CurrentPublishingInterval);
+            RecordSession(sessionId, "Online");
             onConnected();
             var reason = await disconnected.Task.WaitAsync(ct);
             throw new IOException(reason);
@@ -177,6 +178,7 @@ public sealed class InterlockClient(Contract contract, Historian historian, ILog
                     snapshot = snapshot with { State = ct.IsCancellationRequested ? LinkState.Stopped : LinkState.Retrying,
                         ChangedAt = DateTimeOffset.UtcNow };
             }
+            RecordSession(sessionId, ct.IsCancellationRequested ? "Stopped" : "Disconnected");
             using var close = new CancellationTokenSource(TimeSpan.FromSeconds(2));
             try { await session.CloseAsync(close.Token); }
             catch (Exception error) when (error is ServiceResultException or OperationCanceledException or IOException or SocketException)
@@ -304,6 +306,15 @@ public sealed class InterlockClient(Contract contract, Historian historian, ILog
             }
         }
         finally { commandGate.Release(); }
+    }
+
+    private void RecordSession(Guid sessionId, string outcome)
+    {
+        try { store.RecordAudit("OPC UA", "opcua.session", sessionId.ToString("D"), outcome, sessionId.ToString("D")); }
+        catch (Microsoft.Data.Sqlite.SqliteException error)
+        {
+            logger.LogWarning(error, "Could not persist OPC UA session transition {State}", outcome);
+        }
     }
 
     private void SetState(LinkState state, string? detail, int attempts)

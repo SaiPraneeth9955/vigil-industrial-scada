@@ -42,7 +42,7 @@ public sealed partial class HostTests
         await fixture.Login(operatorClient, "operator");
         Assert.Equal(HttpStatusCode.Forbidden,
             (await operatorClient.PostAsJsonAsync("/api/operations/commands/Injection", new { Value = 4 })).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound,
+        Assert.Equal(HttpStatusCode.MethodNotAllowed,
             (await operatorClient.PostAsJsonAsync("/api/archive/AR-25-001/command", new { Value = 1 })).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent,
             (await operatorClient.PostAsJsonAsync("/api/archive/AR-25-001/review", new { Status = "Reviewed", Note = "checked" })).StatusCode);

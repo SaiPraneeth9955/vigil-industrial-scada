@@ -1,0 +1,131 @@
+{
+  "configuration": "Release",
+  "runner": "xUnit",
+  "interlock": "3776efdefaa52c546abb54237c65f2b7d3b9aaad",
+  "total": 24,
+  "passed": 23,
+  "failed": 0,
+  "skipped": 1,
+  "tests": [
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ArchiveIsDeterministicAndAnIndependentReviewSurface",
+      "outcome": "Passed",
+      "duration": "00:00:00.0237742"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.BoundedHistorianReportsOverflowBeforeConsumerStarts",
+      "outcome": "Passed",
+      "duration": "00:00:00.0801424"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ConcurrentAcknowledgmentCommitsOneReviewerAndDoesNotClearAlarm",
+      "outcome": "Passed",
+      "duration": "00:00:01.0313201"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ConfigurationRejectsEndpointsOutsideTheDemoContract(endpoint: \"opc.tcp://127.0.0.1:4841\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000594"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ConfigurationRejectsEndpointsOutsideTheDemoContract(endpoint: \"opc.tcp://192.0.2.1:4840\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001734"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ConfigurationRejectsEndpointsOutsideTheDemoContract(endpoint: \"opc.tcp://localhost:4840\")",
+      "outcome": "Passed",
+      "duration": "00:00:00.0005448"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.CsvQuotesUntrustedTextAndKeepsSignedMeasurements",
+      "outcome": "Passed",
+      "duration": "00:00:00.0142140"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.DownsamplingRetainsExtremaAndBadObservation",
+      "outcome": "Passed",
+      "duration": "00:00:00.0198559"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.FailureToAuditRollsBackReview",
+      "outcome": "Passed",
+      "duration": "00:00:00.0619044"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.HistorianReopensAndDeduplicatesWithoutRewritingSourceTime",
+      "outcome": "Passed",
+      "duration": "00:00:00.0897507"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.HistorianReportsWriteFailureAndDrainsRecoveredBatchOnShutdown",
+      "outcome": "Passed",
+      "duration": "00:00:00.3017583"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.PinnedContractUsesExactScalarRepresentations",
+      "outcome": "Passed",
+      "duration": "00:00:00.0023454"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ValidatesWriteAllowlistAndPayloadTypes(target: \"Archive\", data: \"1\", valid: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000470"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ValidatesWriteAllowlistAndPayloadTypes(target: \"Command\", data: \"2.0\", valid: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000748"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ValidatesWriteAllowlistAndPayloadTypes(target: \"Command\", data: \"6\", valid: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000591"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ValidatesWriteAllowlistAndPayloadTypes(target: \"Command\", data: \"7\", valid: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000542"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ValidatesWriteAllowlistAndPayloadTypes(target: \"Injection\", data: \"0\", valid: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000493"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ValidatesWriteAllowlistAndPayloadTypes(target: \"Speed\", data: \"0.9\", valid: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0001090"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ValidatesWriteAllowlistAndPayloadTypes(target: \"SpeedTarget\", data: \"0.2\", valid: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0004696"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ValidatesWriteAllowlistAndPayloadTypes(target: \"SpeedTarget\", data: \"1.5\", valid: True)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0000512"
+    },
+    {
+      "name": "Vigil.Tests.CoreAndStoreTests.ValidatesWriteAllowlistAndPayloadTypes(target: \"SpeedTarget\", data: \"1.5001\", valid: False)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0320168"
+    },
+    {
+      "name": "Vigil.Tests.HostTests.BackendBenchmark",
+      "outcome": "NotExecuted",
+      "duration": "00:00:00.0010000"
+    },
+    {
+      "name": "Vigil.Tests.HostTests.HttpEnforcesAuthenticationRolesAntiforgeryAndArchiveBoundaries",
+      "outcome": "Passed",
+      "duration": "00:00:00.6061490"
+    },
+    {
+      "name": "Vigil.Tests.HostTests.WireReadsAllNodesPersistsDataAndObservesAuthoritativeWrites",
+      "outcome": "Passed",
+      "duration": "00:00:08.9393166"
+    }
+  ]
+}

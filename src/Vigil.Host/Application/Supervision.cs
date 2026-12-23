@@ -40,17 +40,16 @@ public sealed class Supervision(Contract contract, InterlockClient client, Vigil
 }
 
 // This application service depends on archival data and review storage only.
+public sealed record ArchiveJournalEvent(string Id, int Event, ArchiveEvent Occurrence, ArchiveAcknowledgment? Review);
 public sealed class ArchiveReview(ArchiveCatalog catalog, VigilStore store)
 {
     public ArchiveRecord? Find(string id) => catalog.Records.FirstOrDefault(record => record.Id == id);
 
-    public object Events()
+    public IEnumerable<ArchiveJournalEvent> Events()
     {
         var reviewed = store.ArchiveAcknowledgments().ToLookup(item => (item.RecordId, item.Event));
-        return catalog.Records.SelectMany(record => record.Events.Select((item, index) => new
-        {
-            record.Id, Event = index, Occurrence = item, Review = reviewed[(record.Id, index)].SingleOrDefault()
-        }));
+        return catalog.Records.SelectMany(record => record.Events.Select((item, index) =>
+            new ArchiveJournalEvent(record.Id, index, item, reviewed[(record.Id, index)].SingleOrDefault())));
     }
 
     public bool Acknowledge(ClaimsPrincipal user, string recordId, int index, string? note, string correlation)

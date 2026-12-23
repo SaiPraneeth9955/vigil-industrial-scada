@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Vigil.Core;
 using Vigil.Host.Application;
+using Vigil.Host.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Vigil.Host.Integration;
 using Vigil.Host.Persistence;
 
@@ -20,7 +22,12 @@ public partial class Program
 {
     public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? setup = null)
     {
-        var builder = WebApplication.CreateBuilder(args);
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            Args = args,
+            ApplicationName = typeof(Program).Assembly.GetName().Name
+        });
+        builder.WebHost.UseStaticWebAssets();
         setup?.Invoke(builder);
         var port = builder.Configuration.GetValue("Vigil:Port", 5188);
         builder.WebHost.ConfigureKestrel(options => options.ListenLocalhost(port));
@@ -39,6 +46,10 @@ public partial class Program
         builder.Services.AddScoped<ArchiveReview>();
         builder.Services.AddSingleton<PasswordHasher<LocalUser>>();
         builder.Services.AddLocalization();
+        builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+        builder.Services.AddCascadingAuthenticationState();
+        builder.Services.AddScoped<AuthenticationStateProvider, CircuitIdentity>();
+        builder.Services.AddScoped<BrowserApi>();
         builder.Services.AddAntiforgery(options =>
         {
             options.HeaderName = "X-Vigil-CSRF";
@@ -47,6 +58,8 @@ public partial class Program
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
         {
             options.Cookie.Name = "Vigil.Session";
+            options.LoginPath = "/sign-in";
+            options.AccessDeniedPath = "/sign-in";
             options.Cookie.SameSite = SameSiteMode.Strict;
             options.Cookie.HttpOnly = true;
             options.ExpireTimeSpan = TimeSpan.FromHours(8);
@@ -92,6 +105,9 @@ public partial class Program
         app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseAntiforgery();
+        app.MapStaticAssets();
+        app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
         var accounts = app.Services.GetRequiredService<VigilStore>();
         var passwordHasher = app.Services.GetRequiredService<PasswordHasher<LocalUser>>();
@@ -136,7 +152,8 @@ public partial class Program
                 return Results.Unauthorized();
             }
             var principal = new ClaimsPrincipal(new ClaimsIdentity(
-                [new(ClaimTypes.Name, candidate.Name), new(ClaimTypes.Role, candidate.Role), new("vigil:stamp", candidate.Stamp)],
+                [new(ClaimTypes.Name, candidate.Name), new(ClaimTypes.Role, candidate.Role), new("vigil:stamp", candidate.Stamp),
+                 new("vigil:expires", DateTimeOffset.UtcNow.AddHours(8).ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture))],
                 CookieAuthenticationDefaults.AuthenticationScheme));
             store.RecordAudit(candidate.Name, "authentication.login", "local-session", "accepted", context.TraceIdentifier);
             await context.SignInAsync(principal);
@@ -276,6 +293,14 @@ public partial class Program
                 reviews.Acknowledge(context.User, id, index, request.Note, context.TraceIdentifier)
                     ? Results.NoContent() : Results.Conflict()).RequireAuthorization(Roles.Operator);
 
+        reads.MapGet("/evidence/{name}", (string name) =>
+        {
+            if (name is not ("backend-60s.json" or "backend-900s.json" or "BACKEND.md" or "ACCEPTANCE.md"))
+                return Results.NotFound();
+            var path = Path.Combine(AppContext.BaseDirectory, "evidence", name);
+            return File.Exists(path) ? Results.File(path, name.EndsWith(".json") ? "application/json" : "text/markdown", name)
+                : Results.NotFound();
+        }).RequireAuthorization(Roles.Engineer);
         return app;
     }
 

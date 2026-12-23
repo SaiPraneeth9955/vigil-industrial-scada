@@ -1,0 +1,162 @@
+@page "/archive"
+@attribute [Authorize]
+@inject ArchiveCatalog Catalog
+@inject VigilStore Store
+@inject BrowserApi Api
+<PageTitle>@L["Batch Archive Review"] · Vigil</PageTitle>
+<WorkspaceHeading Title="Batch Archive Review" Subtitle="Educational record inspection and comparison" Scope="Archive" Source="Training records">
+    <span class="pill">@L["Fictional archive"]</span>
+</WorkspaceHeading>
+<div class="main-grid">
+    <div class="stack">
+        @if (record is { } chosen)
+        {
+            <section class="panel">
+                <div class="panel-head"><h2>@chosen.Id</h2><span class="pill">@L["Observation only"]</span></div>
+                <div class="panel-content">
+                    <div class="pair"><span>@L["Group"]</span><strong>@L[chosen.Group]</strong></div>
+                    <div class="pair"><span>@L["Equipment"]</span><strong>@L[chosen.Equipment]</strong></div>
+                    <div class="pair"><span>@L["Recorded UTC"]</span><strong class="mono">@UiText.Time(chosen.RecordedAt)</strong></div>
+                    <div class="pair"><span>@L["Review"]</span><strong>@L[previous?.Status ?? "Pending review"]</strong></div>
+                </div>
+                <div class="toolbar">
+                    <label>@L["Compare with"] <select aria-label="@L["Compare with"]" @bind="comparison">
+                        <option value="">@L["Select record"]</option>
+                        @foreach (var item in Catalog.Records.Where(item => item.Id != chosen.Id)) { <option value="@item.Id">@item.Id</option> }
+                    </select></label>
+                    <button class="push" @onclick="Report">@L["Download report"]</button>
+                </div>
+                @foreach (var series in Compared(chosen))
+                {
+                    <TrendPlot Name="@series.Name" Unit="@L["Recorder units"]" From="chosen.RecordedAt" To="chosen.RecordedAt.AddHours(4)"
+                               Color="@series.Color" Gap="@TimeSpan.FromMinutes(6)" Points="@series.Points" />
+                }
+                @if (comparison.Length > 0)
+                {
+                    <p class="caption">@L["Comparison aligned by time since the record began."]</p>
+                }
+            </section>
+            <section class="panel">
+                <div class="panel-head"><h2>@L["Data quality inspection"]</h2>
+                    <label><input type="checkbox" @bind="allReadings" /> @L["Show all observations"]</label>
+                </div>
+                <div class="table-overflow" tabindex="0" role="region" aria-label="@L["Data quality inspection"]">
+                    <table>
+                        <thead><tr><th scope="col">@L["Recorded UTC"]</th><th scope="col">@L["Signal"]</th><th scope="col">@L["Value"]</th><th scope="col">@L["Quality"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in chosen.Readings.Where(item => allReadings || item.Quality != "Recorded"))
+                            {
+                                <tr><td class="mono">@UiText.Time(row.RecordedAt)</td><td>@L[row.Signal]</td>
+                                    <td class="mono">@(row.Reading?.ToString(CultureInfo.CurrentCulture) ?? "—")</td>
+                                    <td><span class="pill @(row.Quality == "Recorded" ? "" : "warn")">@L[row.Quality]</span></td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="panel">
+                <div class="panel-head"><h2>@L["Recorded diagnostics"]</h2><a class="link" href="/journal">@L["Open journal"]</a></div>
+                <div class="panel-content">
+                    @foreach (var item in chosen.Events)
+                    {
+                        <div class="pair"><span>@UiText.Clock(item.RecordedAt)</span><strong>@L[item.Description]</strong></div>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+    <aside class="stack">
+        <section class="panel">
+            <div class="panel-head"><h2>@L["Archive catalogue"]</h2></div>
+            <div class="panel-content archive-list">
+                @foreach (var group in Catalog.Records.GroupBy(item => item.Group))
+                {
+                    <span class="label">@L[group.Key]</span>
+                    @foreach (var item in group)
+                    {
+                        <button type="button" aria-pressed="@(record?.Id == item.Id)" @onclick="() => Load(item)">@item.Id <small>@L[item.Equipment]</small></button>
+                    }
+                }
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><h2>@L["Review annotation"]</h2></div>
+            <div class="panel-content">
+                @if (previous is not null)
+                {
+                    <div class="pair"><span>@L["Reviewer"]</span><strong>@previous.Actor</strong></div>
+                    <div class="pair"><span>@L["Reviewed UTC"]</span><strong class="mono">@UiText.Time(previous.Time)</strong></div>
+                    <p class="note pre-wrap">@previous.Note</p>
+                }
+                <AuthorizeView Roles="@Roles.Operator">
+                    <Authorized>
+                        <form class="form-stack review-form" @onsubmit="Save" @onsubmit:preventDefault>
+                            <label for="review-status">@L["Review status"]</label>
+                            <select id="review-status" @bind="status"><option value="Reviewed">@L["Reviewed"]</option><option value="Needs follow-up">@L["Needs follow-up"]</option></select>
+                            <label for="archive-note">@L["Reviewer note"]</label>
+                            <textarea id="archive-note" rows="3" maxlength="500" @bind="note"></textarea>
+                            <button type="submit" class="primary" disabled="@busy">@L["Save review"]</button>
+                        </form>
+                    </Authorized>
+                </AuthorizeView>
+                @if (message is not null) { <p class="notice" role="status">@L[message]</p> }
+            </div>
+        </section>
+    </aside>
+</div>
+
+@code {
+    private ArchiveRecord? record;
+    private Review? previous;
+    private string comparison = "", note = "", status = "Reviewed";
+    private string? message;
+    private bool allReadings, busy;
+
+    protected override void OnInitialized() => Load(Catalog.Records[0]);
+
+    private void Load(ArchiveRecord item)
+    {
+        record = item;
+        if (comparison == item.Id) comparison = "";
+        previous = Store.GetReview(item.Id);
+        note = previous?.Note ?? "";
+        status = previous?.Status ?? "Reviewed";
+        message = null;
+    }
+
+    private IEnumerable<ArchiveSeries> Compared(ArchiveRecord chosen)
+    {
+        foreach (var source in Catalog.Records.Where(item => item.Id == chosen.Id || item.Id == comparison)
+                     .OrderBy(item => item.Id != chosen.Id))
+        {
+            foreach (var signals in source.Readings.GroupBy(item => item.Signal))
+            {
+                yield return new(source.Id + " · " + L[signals.Key], signals.Key.EndsWith('A') ? "#33679d" : "#267568",
+                    signals.Select(item => new TrendPlot.Point(chosen.RecordedAt + (item.RecordedAt - source.RecordedAt),
+                        item.Quality == "Recorded" ? item.Reading : null, Guid.Empty)).ToArray());
+            }
+        }
+    }
+
+    private async Task Save()
+    {
+        if (busy || record is not { } selected) return;
+        busy = true;
+        try
+        {
+            var response = await Api.Post($"/api/archive/{selected.Id}/review", new { status, note });
+            if (record != selected) return;
+            previous = Store.GetReview(selected.Id);
+            message = response.Ok ? "Review recorded." : "The request failed. Try again.";
+        }
+        finally { busy = false; }
+    }
+
+    private async Task Report()
+    {
+        if (record is { } selected && !await Api.Download($"/api/archive/{selected.Id}/report", selected.Id + ".json"))
+            message = "The request failed. Try again.";
+    }
+
+    private sealed record ArchiveSeries(string Name, string Color, TrendPlot.Point[] Points);
+}

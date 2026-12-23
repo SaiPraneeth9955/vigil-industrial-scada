@@ -1,0 +1,93 @@
+<figure class="trend-plot">
+    <figcaption><strong>@Name</strong> @if (Unit is not null) { <span class="muted">· @Unit</span> }</figcaption>
+    <svg viewBox="0 0 760 148" preserveAspectRatio="none" role="img" aria-label="@($"{Name} · {L["Acquisition time"]}")">
+        @for (var index = 0; index <= 4; index++)
+        {
+            var y = (12 + 28 * index);
+            <line x1="55" y1="@y" x2="747" y2="@y" class="plot-grid" />
+            <g><text x="6" y="@(y + 4)" class="plot-label">@Axis(index)</text></g>
+        }
+        @for (var index = 0; index <= 4; index++)
+        {
+            var x = 55 + index * 173;
+            <line x1="@x" y1="12" x2="@x" y2="124" class="plot-grid" />
+            <g><text x="@(index == 4 ? x - 37 : x)" y="143" class="plot-label">@From.AddTicks((To - From).Ticks * index / 4).ToString("HH:mm", CultureInfo.InvariantCulture)</text></g>
+        }
+        @foreach (var overlay in Events.Where(time => time >= From && time <= To))
+        {
+            <line x1="@N(X(overlay))" x2="@N(X(overlay))" y1="12" y2="124" class="plot-event" />
+        }
+        @foreach (var point in gaps)
+        {
+            <circle cx="@N(X(point))" cy="125" r="2.6" class="plot-gap" />
+        }
+        <path d="@path" class="plot-line" stroke="@Color" />
+        @foreach (var dot in dots)
+        {
+            <circle cx="@N(X(dot.Time))" cy="@N(Y(dot.Value!.Value))" r="2.8" fill="@Color" />
+        }
+        @if (Cursor is { } cursor)
+        {
+            <line x1="@N(X(cursor))" x2="@N(X(cursor))" y1="12" y2="124" class="plot-cursor" />
+        }
+    </svg>
+    <div class="mobile-axes mono">
+        <span>@From.ToString("HH:mm:ss", CultureInfo.InvariantCulture)</span>
+        <span>@Axis(4) – @Axis(0) @Unit</span>
+        <span>@To.ToString("HH:mm:ss", CultureInfo.InvariantCulture)</span>
+    </div>
+    @if (Points.Count == 0)
+    {
+        <p class="muted">@L["No observations in this time range."]</p>
+    }
+</figure>
+
+@code {
+    public sealed record Point(DateTimeOffset Time, double? Value, Guid Session);
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public string? Unit { get; set; }
+    [Parameter] public string Color { get; set; } = "#33679d";
+    [Parameter] public DateTimeOffset From { get; set; }
+    [Parameter] public DateTimeOffset To { get; set; }
+    [Parameter] public DateTimeOffset? Cursor { get; set; }
+    [Parameter] public IReadOnlyList<Point> Points { get; set; } = [];
+    [Parameter] public IReadOnlyList<DateTimeOffset> Events { get; set; } = [];
+    [Parameter] public TimeSpan Gap { get; set; } = TimeSpan.FromSeconds(2);
+    private readonly List<DateTimeOffset> gaps = [];
+    private readonly List<Point> dots = [];
+    private string path = "";
+    private double low, high;
+
+    protected override void OnParametersSet()
+    {
+        gaps.Clear();
+        dots.Clear();
+        var values = Points.Where(point => point.Value is not null).Select(point => point.Value!.Value).ToArray();
+        (low, high) = values.Length == 0 ? (0, 1) : (values.Min(), values.Max());
+        if (low == high) { low -= 0.5; high += 0.5; }
+        var builder = new System.Text.StringBuilder();
+        Point? previous = null;
+        Point? isolated = null;
+        foreach (var point in Points)
+        {
+            var join = previous is not null && previous.Session == point.Session && point.Time - previous.Time <= Gap;
+            if (!join || point.Value is null)
+            {
+                if (isolated is not null) dots.Add(isolated);
+                isolated = point.Value.HasValue ? point : null;
+                if (previous is not null || point.Value is null) gaps.Add(point.Time);
+            }
+            else isolated = null;
+            if (point.Value is not { } value) { previous = null; continue; }
+            builder.Append(join ? 'L' : 'M').Append(N(X(point.Time))).Append(' ').Append(N(Y(value)));
+            previous = point;
+        }
+        if (isolated is not null) dots.Add(isolated);
+        path = builder.ToString();
+    }
+
+    private double X(DateTimeOffset time) => 55 + 692 * Math.Clamp((time - From).TotalMilliseconds / Math.Max(1, (To - From).TotalMilliseconds), 0, 1);
+    private double Y(double value) => 124 - 112 * (value - low) / (high - low);
+    private string Axis(int index) => (high - index * (high - low) / 4).ToString("0.###", CultureInfo.CurrentCulture);
+    private static string N(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}

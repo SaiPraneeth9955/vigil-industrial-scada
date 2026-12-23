@@ -136,6 +136,38 @@ public sealed class CoreAndStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task HistorianReportsWriteFailureAndDrainsRecoveredBatchOnShutdown()
+    {
+        var store = new VigilStore(path);
+        using var sql = new SqliteConnection($"Data Source={path}");
+        sql.Open();
+        using var command = sql.CreateCommand();
+        command.CommandText = """
+            CREATE TRIGGER reject_observation BEFORE INSERT ON observation
+            BEGIN SELECT RAISE(ABORT,'simulated database write failure'); END;
+            """;
+        command.ExecuteNonQuery();
+
+        using var historian = new Historian(store, NullLogger<Historian>.Instance);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var reading = new Observation(Guid.NewGuid(), "Speed", "Float", "m/s", "0.3", null,
+            DateTimeOffset.UtcNow, 0, true);
+        await historian.StartAsync(deadline.Token);
+        try
+        {
+            historian.Offer(reading);
+            while (historian.Metrics.Failed == 0) await Task.Delay(25, deadline.Token);
+            Assert.Equal(1, historian.Metrics.Failed);
+            command.CommandText = "DROP TRIGGER reject_observation";
+            command.ExecuteNonQuery();
+            historian.Offer(reading with { Value = "0.5", AcquiredTime = DateTimeOffset.UtcNow });
+        }
+        finally { await historian.StopAsync(CancellationToken.None); }
+        Assert.Equal(1, historian.Metrics.Inserted);
+        Assert.Equal(0, historian.Metrics.QueueDepth);
+    }
+
+    [Fact]
     public void ArchiveIsDeterministicAndAnIndependentReviewSurface()
     {
         var a = new ArchiveCatalog();

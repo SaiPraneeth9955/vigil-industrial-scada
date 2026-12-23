@@ -1,0 +1,14 @@
+{
+  "url": "http://127.0.0.1:5191/historian",
+  "categories": {
+    "performance": 1,
+    "accessibility": 1,
+    "best-practices": 1
+  },
+  "audits": {
+    "largest-contentful-paint": 1190.9120996643067,
+    "cumulative-layout-shift": 0,
+    "total-blocking-time": 0,
+    "speed-index": 890.3695496643066
+  }
+}

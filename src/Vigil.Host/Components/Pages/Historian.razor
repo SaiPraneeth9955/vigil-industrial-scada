@@ -1,0 +1,210 @@
+@page "/historian"
+@attribute [Authorize]
+@implements IDisposable
+@inject VigilStore Store
+@inject Contract Contract
+@inject BrowserApi Api
+<PageTitle>@L["Historian & Trends"] · Vigil</PageTitle>
+<WorkspaceHeading Title="Historian & Trends" Subtitle="Persisted parcel telemetry · acquisition UTC">
+    <span class="pill">@L["Recorded history"]</span>
+</WorkspaceHeading>
+<div class="main-grid">
+    <div class="stack">
+        <section class="panel">
+            <div class="panel-head"><h2>@L["Acquisition time"]</h2><small class="mono">@UiText.Clock(from) – @UiText.Clock(to) UTC</small></div>
+            <div class="toolbar" aria-label="@L["Time range"]">
+                <div class="segments">
+                    @foreach (var minutes in new[] { 1, 5, 15, 30, 60 })
+                    {
+                        <button aria-pressed="@(rangeMinutes == minutes)" disabled="@loading" @onclick="() => SelectRange(minutes)">@minutes @L["min"]</button>
+                    }
+                </div>
+                <button disabled="@loading" @onclick="Refresh">@L["Refresh"]</button>
+                <button disabled="@(loading || to - from < TimeSpan.FromSeconds(12))" @onclick="Zoom">@L["Zoom around cursor"]</button>
+                <button class="push" disabled="@(loading || rows.Count == 0)" @onclick="Export">@L["Export CSV"]</button>
+            </div>
+            <div class="legend">
+                @foreach (var signal in PlotSignals)
+                {
+                    <label><input type="checkbox" checked="@selection.Contains(signal.Id)" disabled="@(loading || (!selection.Contains(signal.Id) && selection.Count >= 6))" @onchange="() => Toggle(signal.Id)" /> @signal.Id <span class="muted">@signal.Unit</span></label>
+                }
+            </div>
+            @if (error is not null)
+            {
+                <p class="notice error" role="alert">@L[error]</p>
+            }
+            @if (selection.Count == 0)
+            {
+                <p class="panel-content">@L["Select at least one signal."]</p>
+            }
+            <div class="plot-lane" style="@("--plot-count:" + selection.Count)" aria-busy="@loading">
+                @if (loading)
+                {
+                    <p class="notice plot-loading" role="status">@L["Loading observations…"]</p>
+                }
+            @foreach (var row in rows)
+            {
+                <TrendPlot @key="row.Signal.Id" Name="@row.Signal.Id" Unit="@row.Signal.Unit" Color="@row.Color"
+                           From="from" To="to" Cursor="CursorTime" Points="row.Points" Events="eventTimes" Gap="row.Gap" />
+            }
+            </div>
+            <div class="caption">
+                <label class="chart-tools">@L["Inspect time"] <input type="range" min="0" max="1000" @bind="cursor" @bind:event="oninput" /></label>
+                <span>@L["Dashed line: recorded alarm · amber dot: quality gap"]</span>
+            </div>
+        </section>
+    </div>
+    <aside class="stack">
+        <section class="panel">
+            <div class="panel-head"><h2>@L["Cursor readings"]</h2></div>
+            <div class="panel-content">
+                <p class="mono">@UiText.Time(CursorTime) UTC</p>
+                @foreach (var row in rows)
+                {
+                    var reading = CursorReading(row);
+                    <div class="pair"><span>@row.Signal.Id</span>
+                        <strong class="mono">@(reading?.PlotValue is null ? "—" : UiText.Value(reading)) @row.Signal.Unit</strong></div>
+                    @if (reading is not null)
+                    {
+                        <p class="muted mono">@UiText.Clock(reading.AcquiredTime) · @($"OPC UA 0x{reading.Status:X8}")</p>
+                    }
+                }
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel-head"><h2>@L["Recorded overlays"]</h2><a class="link" href="/journal">@L["Open journal"]</a></div>
+            <div class="panel-content">
+                @if (events.Count == 0) { <p class="muted">@L["No recorded alarms in this range."]</p> }
+                @foreach (var alarm in events.Take(12))
+                {
+                    <div class="pair"><span class="mono">@UiText.Clock(alarm.Occurred)</span><a href="@("/journal?eventId=" + alarm.Id)" class="link">@L[Contract.Faults.ElementAtOrDefault(alarm.Fault) ?? "Unknown"]</a></div>
+                }
+            </div>
+        </section>
+    </aside>
+</div>
+
+@code {
+    private static readonly string[] Colors = ["#33679d", "#267568", "#865a2c", "#72588a", "#905269", "#345d67"];
+    private static readonly string[] PlotIds = ["Speed", "SpeedTarget", "Drive", "Encoder", "ParcelPosition", "LeftCount", "RightCount", "CycleUs", "JitterUs", "Missed"];
+    private IEnumerable<Signal> PlotSignals => PlotIds.Select(id => Contract.Nodes.Single(signal => signal.Id == id));
+    private readonly HashSet<string> selection = ["Speed", "SpeedTarget", "Drive"];
+    private readonly CancellationTokenSource stop = new();
+    private IReadOnlyList<PlotRow> rows = [];
+    private IReadOnlyList<Alarm> events = [];
+    private DateTimeOffset[] eventTimes = [];
+    private DateTimeOffset from, to;
+    private int rangeMinutes = 5, cursor = 975;
+    private string? error;
+    private bool loading;
+
+    private DateTimeOffset CursorTime => from.AddTicks((to - from).Ticks * cursor / 1000);
+    protected override Task OnInitializedAsync() => Refresh();
+
+    private Task SelectRange(int minutes) { rangeMinutes = minutes; return Refresh(); }
+
+    private Task Refresh()
+    {
+        to = DateTimeOffset.UtcNow;
+        from = to.AddMinutes(-(rangeMinutes == 0 ? 5 : rangeMinutes));
+        return Load();
+    }
+
+    private Task Zoom()
+    {
+        var center = CursorTime;
+        var quarter = (to - from) / 4;
+        var newFrom = center - quarter;
+        var newTo = center + quarter;
+        from = newFrom < from ? from : newFrom;
+        to = newTo > to ? to : newTo;
+        rangeMinutes = 0;
+        cursor = (int)Math.Clamp((center - from).TotalMilliseconds * 1000 / (to - from).TotalMilliseconds, 0, 1000);
+        return Load();
+    }
+
+    private Task Toggle(string signal)
+    {
+        if (!selection.Remove(signal) && selection.Count < 6) selection.Add(signal);
+        return Load();
+    }
+
+    private async Task Load()
+    {
+        if (loading) return;
+        loading = true;
+        error = null;
+        var ids = PlotSignals.Where(signal => selection.Contains(signal.Id)).ToArray();
+        var start = from;
+        var end = to;
+        var ct = stop.Token;
+        try
+        {
+            var result = await Task.Run(() =>
+            {
+                var plots = new List<PlotRow>();
+                foreach (var signal in ids)
+                {
+                    var data = Store.ReadSignal(signal, start, end, 120001, ct);
+                    if (data.Count > 120000) throw new InvalidDataException();
+                    var reduced = Series.PreserveExtrema(data, 900, item => item.PlotValue);
+                    var gap = TimeSpan.FromSeconds(2);
+                    var points = new List<TrendPlot.Point>(reduced.Count);
+                    var index = 0;
+                    var segment = Guid.NewGuid();
+                    Observation? previous = null;
+                    foreach (var item in reduced)
+                    {
+                        while (index < data.Count && !ReferenceEquals(data[index], item))
+                        {
+                            var skipped = data[index++];
+                            if (Break(previous, skipped, gap)) segment = Guid.NewGuid();
+                            previous = skipped;
+                        }
+                        if (Break(previous, item, gap)) segment = Guid.NewGuid();
+                        points.Add(new(item.AcquiredTime, item.PlotValue, segment));
+                        previous = item;
+                        index++;
+                    }
+                    plots.Add(new(signal, SampleCursor(data, start, end), points, Colors[plots.Count], end - start));
+                }
+                return (plots, Store.Alarms(from: start, to: end));
+            }, ct);
+            rows = result.plots;
+            events = result.Item2;
+            eventTimes = events.Select(alarm => alarm.Occurred).ToArray();
+        }
+        catch (InvalidDataException) { rows = []; error = "Narrow the time range before querying."; }
+        catch (Microsoft.Data.Sqlite.SqliteException) { rows = []; error = "The historian could not read the database."; }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        finally { loading = false; }
+    }
+
+    private static bool Break(Observation? previous, Observation current, TimeSpan gap) =>
+        previous is not null && (previous.Session != current.Session || previous.PlotValue is null || current.AcquiredTime - previous.AcquiredTime > gap);
+
+    private Observation? CursorReading(PlotRow row) => row.CursorSamples[cursor];
+
+    private static Observation?[] SampleCursor(IReadOnlyList<Observation> data, DateTimeOffset start, DateTimeOffset end)
+    {
+        var choices = new Observation?[1001];
+        var index = 0;
+        for (var position = 0; position < choices.Length; position++)
+        {
+            var target = start.AddTicks((end - start).Ticks * position / 1000);
+            while (index < data.Count && data[index].AcquiredTime <= target) index++;
+            if (index > 0 && target - data[index - 1].AcquiredTime <= TimeSpan.FromSeconds(2))
+                choices[position] = data[index - 1];
+        }
+        return choices;
+    }
+
+    private async Task Export()
+    {
+        var query = $"/api/history?signals={string.Join(',', selection)}&from={Uri.EscapeDataString(from.ToString("O"))}&to={Uri.EscapeDataString(to.ToString("O"))}&csv=true";
+        if (!await Api.Download(query, "vigil-history.csv")) error = "Export failed. Try a narrower time range.";
+    }
+
+    public void Dispose() { stop.Cancel(); stop.Dispose(); }
+    private sealed record PlotRow(Signal Signal, Observation?[] CursorSamples, IReadOnlyList<TrendPlot.Point> Points, string Color, TimeSpan Gap);
+}

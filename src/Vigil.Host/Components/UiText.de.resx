@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Operations Overview" xml:space="preserve"><value>Betriebsübersicht</value></data>
+  <data name="Historian &amp; Trends" xml:space="preserve"><value>Historian und Trends</value></data>
+  <data name="Alarm &amp; Event Journal" xml:space="preserve"><value>Alarm- und Ereignisjournal</value></data>
+  <data name="Batch Archive Review" xml:space="preserve"><value>Chargenarchiv prüfen</value></data>
+  <data name="System Diagnostics &amp; Validation" xml:space="preserve"><value>Systemdiagnose und Validierung</value></data>
+  <data name="Supervisory workstation" xml:space="preserve"><value>Leitstand</value></data>
+  <data name="Skip to workspace" xml:space="preserve"><value>Zum Arbeitsbereich springen</value></data>
+  <data name="Language" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Sign out" xml:space="preserve"><value>Abmelden</value></data>
+  <data name="Sign in" xml:space="preserve"><value>Anmelden</value></data>
+  <data name="Access required" xml:space="preserve"><value>Zugriff erforderlich</value></data>
+  <data name="Sign in with an authorized local account." xml:space="preserve"><value>Melden Sie sich mit einem berechtigten lokalen Konto an.</value></data>
+  <data name="Use your local workstation account." xml:space="preserve"><value>Verwenden Sie Ihr lokales Leitstandkonto.</value></data>
+  <data name="User name" xml:space="preserve"><value>Benutzername</value></data>
+  <data name="Password" xml:space="preserve"><value>Passwort</value></data>
+  <data name="Sign-in details were declined." xml:space="preserve"><value>Die Anmeldedaten wurden abgelehnt.</value></data>
+  <data name="Too many attempts. Wait a minute." xml:space="preserve"><value>Zu viele Versuche. Warten Sie eine Minute.</value></data>
+  <data name="The request failed. Try again." xml:space="preserve"><value>Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut.</value></data>
+  <data name="Educational simulation · parcel line and fictional archive" xml:space="preserve"><value>Schulungssimulation · Sortieranlage und fiktives Archiv</value></data>
+  <data name="Workspace" xml:space="preserve"><value>Arbeitsbereich</value></data>
+  <data name="Workspaces" xml:space="preserve"><value>Arbeitsbereiche</value></data>
+  <data name="Supervision" xml:space="preserve"><value>Überwachung</value></data>
+  <data name="Interlock simulation" xml:space="preserve"><value>Interlock-Simulation</value></data>
+  <data name="Viewer" xml:space="preserve"><value>Betrachter</value></data>
+  <data name="Operator" xml:space="preserve"><value>Bediener</value></data>
+  <data name="Engineer" xml:space="preserve"><value>Ingenieur</value></data>
+  <data name="Administrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Parcel sorting line · A01" xml:space="preserve"><value>Paketsortieranlage · A01</value></data>
+  <data name="Connected" xml:space="preserve"><value>Verbunden</value></data>
+  <data name="Disconnected" xml:space="preserve"><value>Getrennt</value></data>
+  <data name="Waiting for the Interlock simulator." xml:space="preserve"><value>Warten auf den Interlock-Simulator.</value></data>
+  <data name="Connection interrupted. Showing the last observed readings." xml:space="preserve"><value>Verbindung unterbrochen. Die zuletzt erfassten Werte werden angezeigt.</value></data>
+  <data name="Line state" xml:space="preserve"><value>Anlagenzustand</value></data>
+  <data name="Observed equipment state" xml:space="preserve"><value>Beobachteter Anlagenzustand</value></data>
+  <data name="Last observed equipment state" xml:space="preserve"><value>Zuletzt beobachteter Anlagenzustand</value></data>
+  <data name="Belt speed" xml:space="preserve"><value>Bandgeschwindigkeit</value></data>
+  <data name="Speed target" xml:space="preserve"><value>Geschwindigkeitssollwert</value></data>
+  <data name="Observed target" xml:space="preserve"><value>Beobachteter Sollwert</value></data>
+  <data name="Transfers" xml:space="preserve"><value>Sortierte Pakete</value></data>
+  <data name="Left" xml:space="preserve"><value>Links</value></data>
+  <data name="Right" xml:space="preserve"><value>Rechts</value></data>
+  <data name="Publishing interval" xml:space="preserve"><value>Publizierungsintervall</value></data>
+  <data name="Requested interval" xml:space="preserve"><value>Angefordertes Intervall</value></data>
+  <data name="Parcel flow" xml:space="preserve"><value>Paketfluss</value></data>
+  <data name="Parcel flow schematic" xml:space="preserve"><value>Schema des Paketflusses</value></data>
+  <data name="Infeed conveyor, optical sensor, diverter and discharge routes" xml:space="preserve"><value>Zuführband, Lichtschranke, Weiche und Auslaufstrecken</value></data>
+  <data name="Infeed conveyor" xml:space="preserve"><value>Zuführband</value></data>
+  <data name="Optical sensor" xml:space="preserve"><value>Lichtschranke</value></data>
+  <data name="Diverter" xml:space="preserve"><value>Weiche</value></data>
+  <data name="Left discharge" xml:space="preserve"><value>Linker Auslauf</value></data>
+  <data name="Right discharge" xml:space="preserve"><value>Rechter Auslauf</value></data>
+  <data name="Equipment feedback" xml:space="preserve"><value>Anlagenrückmeldung</value></data>
+  <data name="Selected route" xml:space="preserve"><value>Gewählter Auslauf</value></data>
+  <data name="Signal readings" xml:space="preserve"><value>Signalwerte</value></data>
+  <data name="Open trends" xml:space="preserve"><value>Trends öffnen</value></data>
+  <data name="Signal" xml:space="preserve"><value>Signal</value></data>
+  <data name="Value" xml:space="preserve"><value>Wert</value></data>
+  <data name="Unit" xml:space="preserve"><value>Einheit</value></data>
+  <data name="Quality" xml:space="preserve"><value>Qualität</value></data>
+  <data name="Acquired UTC" xml:space="preserve"><value>Erfassung UTC</value></data>
+  <data name="Source UTC" xml:space="preserve"><value>Quelle UTC</value></data>
+  <data name="Supervisor commands" xml:space="preserve"><value>Bedienbefehle</value></data>
+  <data name="Simulator" xml:space="preserve"><value>Simulator</value></data>
+  <data name="Requested speed" xml:space="preserve"><value>Angeforderte Geschwindigkeit</value></data>
+  <data name="Apply" xml:space="preserve"><value>Anwenden</value></data>
+  <data name="Apply injection" xml:space="preserve"><value>Störung auslösen</value></data>
+  <data name="Diagnostic injection" xml:space="preserve"><value>Diagnosestörung</value></data>
+  <data name="Latest request" xml:space="preserve"><value>Letzte Anforderung</value></data>
+  <data name="Individual write response" xml:space="preserve"><value>Einzelne Schreibantwort</value></data>
+  <data name="Inspect equipment state before issuing another request." xml:space="preserve"><value>Prüfen Sie den Anlagenzustand vor einer weiteren Anforderung.</value></data>
+  <data name="Session health" xml:space="preserve"><value>Sitzungsstatus</value></data>
+  <data name="Endpoint" xml:space="preserve"><value>Endpunkt</value></data>
+  <data name="Transport" xml:space="preserve"><value>Transport</value></data>
+  <data name="Validated nodes" xml:space="preserve"><value>Validierte Knoten</value></data>
+  <data name="Data freshness" xml:space="preserve"><value>Datenaktualität</value></data>
+  <data name="Application quality" xml:space="preserve"><value>Anwendungsqualität</value></data>
+  <data name="Recent events" xml:space="preserve"><value>Letzte Ereignisse</value></data>
+  <data name="Open journal" xml:space="preserve"><value>Journal öffnen</value></data>
+  <data name="No recorded alarms." xml:space="preserve"><value>Keine aufgezeichneten Alarme.</value></data>
+  <data name="Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="Confirm parcel request" xml:space="preserve"><value>Anlagenanforderung bestätigen</value></data>
+  <data name="Send request" xml:space="preserve"><value>Anforderung senden</value></data>
+  <data name="On" xml:space="preserve"><value>Ein</value></data>
+  <data name="Off" xml:space="preserve"><value>Aus</value></data>
+  <data name="Source time unknown" xml:space="preserve"><value>Quellzeit unbekannt</value></data>
+  <data name="Invalid speed. Enter a value from 0.2 to 1.5 m/s." xml:space="preserve"><value>Ungültige Geschwindigkeit. Geben Sie einen Wert zwischen 0,2 und 1,5 m/s ein.</value></data>
+  <data name="Request in progress" xml:space="preserve"><value>Anforderung läuft</value></data>
+  <data name="Idle" xml:space="preserve"><value>Leerlauf</value></data>
+  <data name="Ready" xml:space="preserve"><value>Bereit</value></data>
+  <data name="Running" xml:space="preserve"><value>In Betrieb</value></data>
+  <data name="Held" xml:space="preserve"><value>Angehalten</value></data>
+  <data name="Stopping" xml:space="preserve"><value>Wird gestoppt</value></data>
+  <data name="Completed" xml:space="preserve"><value>Abgeschlossen</value></data>
+  <data name="Faulted" xml:space="preserve"><value>Gestört</value></data>
+  <data name="None" xml:space="preserve"><value>Keine</value></data>
+  <data name="Dropout" xml:space="preserve"><value>Signalausfall</value></data>
+  <data name="Invalid" xml:space="preserve"><value>Ungültig</value></data>
+  <data name="Stale" xml:space="preserve"><value>Veraltet</value></data>
+  <data name="Jam" xml:space="preserve"><value>Paketstau</value></data>
+  <data name="Gate" xml:space="preserve"><value>Weichenstörung</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>Nicht verfügbar</value></data>
+  <data name="Watchdog" xml:space="preserve"><value>Watchdog-Störung</value></data>
+  <data name="Good" xml:space="preserve"><value>Gut</value></data>
+  <data name="Cached" xml:space="preserve"><value>Zwischengespeichert</value></data>
+  <data name="Uncertain" xml:space="preserve"><value>Unsicher</value></data>
+  <data name="Bad" xml:space="preserve"><value>Fehlerhaft</value></data>
+  <data name="Initialize" xml:space="preserve"><value>Initialisieren</value></data>
+  <data name="Start" xml:space="preserve"><value>Starten</value></data>
+  <data name="Hold" xml:space="preserve"><value>Anhalten</value></data>
+  <data name="Resume" xml:space="preserve"><value>Fortsetzen</value></data>
+  <data name="Stop" xml:space="preserve"><value>Stoppen</value></data>
+  <data name="Reset" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="Accepted" xml:space="preserve"><value>Akzeptiert</value></data>
+  <data name="InvalidPayload" xml:space="preserve"><value>Ungültige Nutzdaten</value></data>
+  <data name="InvalidState" xml:space="preserve"><value>Unzulässiger Zustand</value></data>
+  <data name="Rejected" xml:space="preserve"><value>Abgelehnt</value></data>
+  <data name="Ambiguous" xml:space="preserve"><value>Ausgang unklar</value></data>
+  <data name="Waiting" xml:space="preserve"><value>Wartet</value></data>
+  <data name="Connecting" xml:space="preserve"><value>Verbindungsaufbau</value></data>
+  <data name="Online" xml:space="preserve"><value>Online</value></data>
+  <data name="Retrying" xml:space="preserve"><value>Neuer Verbindungsversuch</value></data>
+  <data name="Stopped" xml:space="preserve"><value>Beendet</value></data>
+  <data name="Persisted parcel telemetry · acquisition UTC" xml:space="preserve"><value>Gespeicherte Anlagentelemetrie · Erfassung UTC</value></data>
+  <data name="Recorded history" xml:space="preserve"><value>Aufgezeichnete Historie</value></data>
+  <data name="Acquisition time" xml:space="preserve"><value>Erfassungszeit</value></data>
+  <data name="Time range" xml:space="preserve"><value>Zeitraum</value></data>
+  <data name="min" xml:space="preserve"><value>Min.</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Aktualisieren</value></data>
+  <data name="Zoom around cursor" xml:space="preserve"><value>Um Cursor vergrößern</value></data>
+  <data name="Export CSV" xml:space="preserve"><value>CSV exportieren</value></data>
+  <data name="Loading observations…" xml:space="preserve"><value>Messwerte werden geladen …</value></data>
+  <data name="Select at least one signal." xml:space="preserve"><value>Wählen Sie mindestens ein Signal aus.</value></data>
+  <data name="Inspect time" xml:space="preserve"><value>Zeitpunkt prüfen</value></data>
+  <data name="Dashed line: recorded alarm · amber dot: quality gap" xml:space="preserve"><value>Gestrichelt: aufgezeichneter Alarm · orangefarbener Punkt: Qualitätslücke</value></data>
+  <data name="Cursor readings" xml:space="preserve"><value>Cursor-Messwerte</value></data>
+  <data name="Recorded overlays" xml:space="preserve"><value>Aufgezeichnete Ereignisse</value></data>
+  <data name="No recorded alarms in this range." xml:space="preserve"><value>Keine aufgezeichneten Alarme in diesem Zeitraum.</value></data>
+  <data name="Narrow the time range before querying." xml:space="preserve"><value>Grenzen Sie den Abfragezeitraum ein.</value></data>
+  <data name="The historian could not read the database." xml:space="preserve"><value>Die Historian-Datenbank konnte nicht gelesen werden.</value></data>
+  <data name="Export failed. Try a narrower time range." xml:space="preserve"><value>Der Export ist fehlgeschlagen. Wählen Sie einen kürzeren Zeitraum.</value></data>
+  <data name="No observations in this time range." xml:space="preserve"><value>Keine Messwerte in diesem Zeitraum.</value></data>
+  <data name="Unknown" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="Inspect diagnostic events and record supervisory review" xml:space="preserve"><value>Diagnoseereignisse prüfen und Bedienerprüfung festhalten</value></data>
+  <data name="Event register" xml:space="preserve"><value>Ereignisregister</value></data>
+  <data name="Search" xml:space="preserve"><value>Suche</value></data>
+  <data name="Source" xml:space="preserve"><value>Quelle</value></data>
+  <data name="All" xml:space="preserve"><value>Alle</value></data>
+  <data name="Archive" xml:space="preserve"><value>Archiv</value></data>
+  <data name="Severity" xml:space="preserve"><value>Priorität</value></data>
+  <data name="Lifecycle" xml:space="preserve"><value>Lebenszyklus</value></data>
+  <data name="Review" xml:space="preserve"><value>Prüfung</value></data>
+  <data name="Pending" xml:space="preserve"><value>Offen</value></data>
+  <data name="Reviewed" xml:space="preserve"><value>Geprüft</value></data>
+  <data name="Occurred UTC" xml:space="preserve"><value>Aufgetreten UTC</value></data>
+  <data name="Diagnostic event" xml:space="preserve"><value>Diagnoseereignis</value></data>
+  <data name="No events match these filters." xml:space="preserve"><value>Keine Ereignisse passen zu diesen Filtern.</value></data>
+  <data name="Latest events" xml:space="preserve"><value>Neueste Ereignisse</value></data>
+  <data name="Older events" xml:space="preserve"><value>Ältere Ereignisse</value></data>
+  <data name="Event review" xml:space="preserve"><value>Ereignisprüfung</value></data>
+  <data name="Cleared UTC" xml:space="preserve"><value>Behoben UTC</value></data>
+  <data name="Acknowledged UTC" xml:space="preserve"><value>Quittiert UTC</value></data>
+  <data name="Reviewer" xml:space="preserve"><value>Prüfer</value></data>
+  <data name="Reviewer note" xml:space="preserve"><value>Prüfnotiz</value></data>
+  <data name="Acknowledge event" xml:space="preserve"><value>Ereignis quittieren</value></data>
+  <data name="Select an event to inspect it." xml:space="preserve"><value>Wählen Sie ein Ereignis zur Prüfung aus.</value></data>
+  <data name="Review recorded." xml:space="preserve"><value>Prüfung gespeichert.</value></data>
+  <data name="The event has already been reviewed." xml:space="preserve"><value>Das Ereignis wurde bereits geprüft.</value></data>
+  <data name="High" xml:space="preserve"><value>Hoch</value></data>
+  <data name="Warning" xml:space="preserve"><value>Warnung</value></data>
+  <data name="Advisory" xml:space="preserve"><value>Hinweis</value></data>
+  <data name="Active" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="Cleared" xml:space="preserve"><value>Behoben</value></data>
+  <data name="Recorded" xml:space="preserve"><value>Aufgezeichnet</value></data>
+  <data name="Educational record inspection and comparison" xml:space="preserve"><value>Schulungsdatensätze prüfen und vergleichen</value></data>
+  <data name="Training records" xml:space="preserve"><value>Schulungsdatensätze</value></data>
+  <data name="Fictional archive" xml:space="preserve"><value>Fiktives Archiv</value></data>
+  <data name="Observation only" xml:space="preserve"><value>Nur Beobachtungen</value></data>
+  <data name="Group" xml:space="preserve"><value>Gruppe</value></data>
+  <data name="Equipment" xml:space="preserve"><value>Anlage</value></data>
+  <data name="Recorded UTC" xml:space="preserve"><value>Aufgezeichnet UTC</value></data>
+  <data name="Pending review" xml:space="preserve"><value>Prüfung ausstehend</value></data>
+  <data name="Compare with" xml:space="preserve"><value>Vergleichen mit</value></data>
+  <data name="Select record" xml:space="preserve"><value>Datensatz auswählen</value></data>
+  <data name="Download report" xml:space="preserve"><value>Bericht herunterladen</value></data>
+  <data name="Recorder units" xml:space="preserve"><value>Aufzeichnereinheiten</value></data>
+  <data name="Comparison aligned by time since the record began." xml:space="preserve"><value>Der Vergleich richtet sich nach der seit Aufzeichnungsbeginn verstrichenen Zeit.</value></data>
+  <data name="Data quality inspection" xml:space="preserve"><value>Datenqualität prüfen</value></data>
+  <data name="Show all observations" xml:space="preserve"><value>Alle Messwerte anzeigen</value></data>
+  <data name="Recorded diagnostics" xml:space="preserve"><value>Aufgezeichnete Diagnosen</value></data>
+  <data name="Archive catalogue" xml:space="preserve"><value>Archivkatalog</value></data>
+  <data name="Review annotation" xml:space="preserve"><value>Prüfvermerk</value></data>
+  <data name="Reviewed UTC" xml:space="preserve"><value>Geprüft UTC</value></data>
+  <data name="Review status" xml:space="preserve"><value>Prüfstatus</value></data>
+  <data name="Needs follow-up" xml:space="preserve"><value>Nachprüfung erforderlich</value></data>
+  <data name="Save review" xml:space="preserve"><value>Prüfung speichern</value></data>
+  <data name="Archive series A" xml:space="preserve"><value>Archivserie A</value></data>
+  <data name="Archive series B" xml:space="preserve"><value>Archivserie B</value></data>
+  <data name="Training unit 01" xml:space="preserve"><value>Schulungsanlage 01</value></data>
+  <data name="Training unit 02" xml:space="preserve"><value>Schulungsanlage 02</value></data>
+  <data name="Recorder channel A" xml:space="preserve"><value>Aufzeichnerkanal A</value></data>
+  <data name="Recorder channel B" xml:space="preserve"><value>Aufzeichnerkanal B</value></data>
+  <data name="Missing" xml:space="preserve"><value>Fehlt</value></data>
+  <data name="Observation missing from the archived record." xml:space="preserve"><value>Im Archivdatensatz fehlt ein Messwert.</value></data>
+  <data name="Recorder marked one observation uncertain." xml:space="preserve"><value>Der Aufzeichner hat einen Messwert als unsicher markiert.</value></data>
+  <data name="Connection, ingestion, and validation" xml:space="preserve"><value>Verbindung, Datenerfassung und Validierung</value></data>
+  <data name="Contract validation" xml:space="preserve"><value>Schnittstellenvalidierung</value></data>
+  <data name="Check" xml:space="preserve"><value>Prüfung</value></data>
+  <data name="Declared" xml:space="preserve"><value>Vorgegeben</value></data>
+  <data name="Observed" xml:space="preserve"><value>Beobachtet</value></data>
+  <data name="Namespace" xml:space="preserve"><value>Namensraum</value></data>
+  <data name="Resolved" xml:space="preserve"><value>Aufgelöst</value></data>
+  <data name="Scalar nodes and access" xml:space="preserve"><value>Skalare Knoten und Zugriff</value></data>
+  <data name="Maximum revised sampling interval" xml:space="preserve"><value>Maximales ausgehandeltes Abtastintervall</value></data>
+  <data name="Contract provenance" xml:space="preserve"><value>Schnittstellenherkunft</value></data>
+  <data name="Release commit" xml:space="preserve"><value>Release-Commit</value></data>
+  <data name="Session history" xml:space="preserve"><value>Sitzungsverlauf</value></data>
+  <data name="Session" xml:space="preserve"><value>Sitzung</value></data>
+  <data name="Result" xml:space="preserve"><value>Ergebnis</value></data>
+  <data name="No session transitions recorded." xml:space="preserve"><value>Keine Sitzungswechsel aufgezeichnet.</value></data>
+  <data name="Verification evidence" xml:space="preserve"><value>Validierungsnachweise</value></data>
+  <data name="Backend workload · 60 seconds" xml:space="preserve"><value>Backend-Lasttest · 60 Sekunden</value></data>
+  <data name="Live stability · 15 minutes" xml:space="preserve"><value>Live-Stabilität · 15 Minuten</value></data>
+  <data name="Wire verification and performance notes" xml:space="preserve"><value>Protokollvalidierung und Leistungsmessung</value></data>
+  <data name="Release acceptance report" xml:space="preserve"><value>Abnahmebericht</value></data>
+  <data name="Application audit" xml:space="preserve"><value>Anwendungsprotokoll</value></data>
+  <data name="Actor" xml:space="preserve"><value>Akteur</value></data>
+  <data name="Action" xml:space="preserve"><value>Aktion</value></data>
+  <data name="Attempts" xml:space="preserve"><value>Versuche</value></data>
+  <data name="Last state change UTC" xml:space="preserve"><value>Letzter Zustandswechsel UTC</value></data>
+  <data name="Protocol detail" xml:space="preserve"><value>Protokolldetails</value></data>
+  <data name="Historian ingestion" xml:space="preserve"><value>Historian-Datenerfassung</value></data>
+  <data name="Queue occupancy" xml:space="preserve"><value>Warteschlangenbelegung</value></data>
+  <data name="Latest batch commit" xml:space="preserve"><value>Letzter Schreibstapel</value></data>
+  <data name="Observations offered" xml:space="preserve"><value>Messwerte eingegangen</value></data>
+  <data name="Persisted" xml:space="preserve"><value>Gespeichert</value></data>
+  <data name="Duplicates" xml:space="preserve"><value>Duplikate</value></data>
+  <data name="Dropped" xml:space="preserve"><value>Verworfen</value></data>
+  <data name="Failed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
+  <data name="Local accounts" xml:space="preserve"><value>Lokale Konten</value></data>
+  <data name="Role" xml:space="preserve"><value>Rolle</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Enabled" xml:space="preserve"><value>Aktiviert</value></data>
+  <data name="Disabled" xml:space="preserve"><value>Deaktiviert</value></data>
+  <data name="Enable" xml:space="preserve"><value>Aktivieren</value></data>
+  <data name="Disable" xml:space="preserve"><value>Deaktivieren</value></data>
+  <data name="Create account" xml:space="preserve"><value>Konto erstellen</value></data>
+  <data name="Engineer access is required to inspect system diagnostics." xml:space="preserve"><value>Für die Systemdiagnose ist die Ingenieurrolle erforderlich.</value></data>
+  <data name="Account created." xml:space="preserve"><value>Konto erstellt.</value></data>
+  <data name="An account with this name already exists." xml:space="preserve"><value>Ein Konto mit diesem Namen besteht bereits.</value></data>
+  <data name="Check the account name and password length." xml:space="preserve"><value>Prüfen Sie den Kontonamen und die Passwortlänge.</value></data>
+  <data name="Account updated." xml:space="preserve"><value>Konto aktualisiert.</value></data>
+  <data name="The account could not be changed." xml:space="preserve"><value>Das Konto konnte nicht geändert werden.</value></data>
+  <data name="opcua.session" xml:space="preserve"><value>OPC-UA-Sitzung</value></data>
+  <data name="parcel.write.request" xml:space="preserve"><value>Schreibanforderung</value></data>
+  <data name="parcel.write.outcome" xml:space="preserve"><value>Schreibergebnis</value></data>
+  <data name="alarm.acknowledge" xml:space="preserve"><value>Alarmquittierung</value></data>
+  <data name="archive.acknowledge" xml:space="preserve"><value>Archivereignisquittierung</value></data>
+  <data name="archive.review" xml:space="preserve"><value>Archivprüfung</value></data>
+  <data name="user.create" xml:space="preserve"><value>Konto erstellt</value></data>
+  <data name="user.enabled" xml:space="preserve"><value>Kontostatus</value></data>
+  <data name="authentication.login" xml:space="preserve"><value>Anmeldung</value></data>
+  <data name="authentication.logout" xml:space="preserve"><value>Abmeldung</value></data>
+  <data name="denied" xml:space="preserve"><value>abgelehnt</value></data>
+  <data name="attempted" xml:space="preserve"><value>angefordert</value></data>
+  <data name="missing-or-reviewed" xml:space="preserve"><value>fehlt oder quittiert</value></data>
+  <data name="already-reviewed" xml:space="preserve"><value>bereits geprüft</value></data>
+  <data name="unchanged" xml:space="preserve"><value>unverändert</value></data>
+  <data name="duplicate" xml:space="preserve"><value>bereits vorhanden</value></data>
+  <data name="awaiting review" xml:space="preserve"><value>zur Prüfung</value></data>
+  <data name="The workspace could not load. Refresh to try again." xml:space="preserve"><value>Der Arbeitsbereich konnte nicht geladen werden. Aktualisieren Sie die Seite.</value></data>
+</root>

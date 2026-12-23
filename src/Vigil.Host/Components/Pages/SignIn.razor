@@ -1,0 +1,47 @@
+@page "/sign-in"
+@attribute [AllowAnonymous]
+@inject BrowserApi Api
+@inject NavigationManager Nav
+<PageTitle>@L["Sign in"] · Vigil</PageTitle>
+<section class="panel sign-in">
+    <div class="panel-head"><h1 tabindex="-1">@L["Sign in"]</h1></div>
+    <form class="panel-content form-stack" @onsubmit="Submit" @onsubmit:preventDefault>
+        <p class="muted">@L["Use your local workstation account."]</p>
+        <label for="login-name">@L["User name"]</label>
+        <input id="login-name" autocomplete="username" maxlength="32" required @bind="name" />
+        <label for="login-password">@L["Password"]</label>
+        <input id="login-password" type="password" autocomplete="current-password" maxlength="128" required @bind="password" />
+        <button type="submit" class="primary" disabled="@busy">@L["Sign in"]</button>
+        @if (message is not null)
+        {
+            <p role="alert" class="notice error">@L[message]</p>
+        }
+    </form>
+</section>
+
+@code {
+    [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
+    private string name = "", password = "";
+    private string? message;
+    private bool busy;
+
+    private async Task Submit()
+    {
+        if (busy) return;
+        busy = true;
+        try
+        {
+            var response = await Api.Post("/api/session/login", new { name, password });
+            if (response.Ok)
+            {
+                if (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de")
+                    await Api.Post("/api/locale/de");
+                var destination = ReturnUrl is "/" or "/historian" or "/journal" or "/archive" or "/diagnostics" ? ReturnUrl : "/";
+                Nav.NavigateTo(destination, forceLoad: true);
+                return;
+            }
+            message = response.Status switch { 401 => "Sign-in details were declined.", 429 => "Too many attempts. Wait a minute.", _ => "The request failed. Try again." };
+        }
+        finally { busy = false; password = ""; }
+    }
+}

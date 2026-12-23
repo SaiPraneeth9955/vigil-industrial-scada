@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-    Local[Local client] --> Auth[ASP.NET Core session and role checks]
+    Local[Blazor browser workstation] --> Auth[ASP.NET Core session and role checks]
     Auth --> Parcel[Parcel supervision service]
     Auth --> Review[Archive review service]
     Auth --> Queries[Historian, alarms and diagnostics]
@@ -20,10 +20,16 @@ flowchart LR
 ## Boundaries
 
 - `Vigil.Core` defines the contract, typed readings, command parsing, trend reduction and deterministic archive catalogue.
-- `Vigil.Host` composes ASP.NET Core auth and APIs. Application services enforce roles at the side effect. Integration owns the OPC UA session and persistence owns the SQLite schema, transactions and historian queue.
+- `Vigil.Host` composes ASP.NET Core auth and APIs. An Interactive Server circuit renders bounded snapshots and recorded queries. Mutations use same-origin API requests and refresh their antiforgery token. Application services enforce roles at the side effect. Integration owns the OPC UA session and persistence owns the SQLite schema, transactions and historian queue.
 - `Vigil.Tests` runs xUnit fixtures and HTTP workflows through Kestrel. The opt-in wire test can own the actual published Interlock binary to exercise recovery.
 
 The archive service depends on the catalogue and review persistence. Parcel command requests resolve through an allowlist for `Command`, `SpeedTarget`, and the Engineer-only test injection. No archive identifier or reading is accepted by that path. Alarm acknowledgments update review metadata and an audit entry together. Fault clearance comes from observed equipment signals.
+
+## Blazor presentation
+
+The Process Console keeps one horizontal workspace bar on desktop, with a named workspace selector at narrow widths. Parcel commands and archive annotations share the session framework and use distinct API routes. SignalR carries rendering events; browser writes still go through the authenticated HTTP endpoints. The circuit revalidates account status and cookie expiry. English uses the source strings and German uses a .NET resource file and the selected request culture.
+
+Historian traces render as aligned SVG plots over the acquisition timestamp axis. Plot segmentation uses the raw query to prevent a reduced series from bridging a bad sample, missing interval, or session boundary. The accessible cursor and reading panel expose the inspected sample. Archive comparisons align by elapsed record time and format details using the chosen locale.
 
 ## Live data and recovery
 
