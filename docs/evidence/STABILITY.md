@@ -15,3 +15,7 @@ The continuous workload ran for 900.29 seconds and generated 900 client measurem
 The nearest-rank method uses `ceil(p × n)`. Observed target latency includes 150 ms polling and the HTTP path. Queue and last-commit results are sampled gauges. The growing query window includes progressively more data. The shorter benchmark and this stability run are separate workloads and cannot establish a performance improvement.
 
 [Raw 15-minute measurements](backend-900s.json) · [Separate 60-second evidence](BACKEND.md) · [Percentile summary script](../../scripts/Summarize-Benchmark.ps1)
+
+## Comparing the history measurements
+
+Both workloads queried Speed and Drive from the workload start to the current request time, with a requested budget of 500 points per trace. The client stopwatch includes HTTP and JSON deserialization. The p95 was 7.90 ms over 60 measurements and 93.44 ms over 900 measurements. The longer run reached a much larger persisted dataset and a longer acquisition window. Both runs ended with 334 returned Speed plot rows. The measurements do not isolate SQLite scan time, downsampling, HTTP serialization, or client deserialization, so they establish a latency difference without assigning its cause. Peak working set and CPU include the test runner. Standalone host CPU and memory, sustained browser load, and synchronized transport-only latency were not measured.
